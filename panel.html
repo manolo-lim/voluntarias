@@ -16,105 +16,150 @@
 <link rel="manifest" href="manifest.json">
 <style>
   :root{
-    --bg:#f6f3ee; --card:#fff; --ink:#26252c; --soft:#6f6a78; --line:#e6dfd4;
+    --bg:#f5f2ec; --card:#fff; --ink:#24232a; --soft:#716c7a; --line:#e7e0d5;
     --brand:#2f6f73; --brand2:#e7f1f1; --ok:#25a55f; --warn:#d8952a; --bad:#c2445a;
-    --Bebés:#d9718f; --Maternal:#d8952a; --Kinder:#3f9a6e;
+    --tabh:64px;
   }
-  *{box-sizing:border-box}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
-  header{position:relative;z-index:5;background:var(--brand);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 0}
-  header h1{margin:0;font-size:19px}
-  .hrow{display:flex;align-items:center;gap:10px}
-  .hbtn{appearance:none;border:0;background:rgba(255,255,255,.18);color:#fff;width:40px;height:40px;border-radius:12px;font-size:22px;line-height:1;cursor:pointer;flex:none}
-  .hbtn[hidden]{display:none}
+  header{background:var(--brand);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 12px}
+  .hrow{display:flex;align-items:center;gap:10px;max-width:760px;margin:0 auto}
+  header h1{margin:0;font-size:19px;line-height:1.2}
   header .s{opacity:.8;font-size:13px}
-  nav{display:flex;gap:4px;margin-top:10px;overflow-x:auto}
-  nav button{appearance:none;border:0;background:none;color:#fff;opacity:.75;font:inherit;font-weight:600;padding:9px 12px;border-radius:10px 10px 0 0;cursor:pointer;white-space:nowrap}
-  nav button.on{background:var(--bg);color:var(--brand);opacity:1}
-  main{max-width:860px;margin:0 auto;padding:16px 14px 80px}
-  h2{font-size:18px;margin:22px 0 10px}
-  h2:first-child{margin-top:4px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 12px}
+  .hbtn{appearance:none;border:0;background:rgba(255,255,255,.18);color:#fff;width:40px;height:40px;border-radius:12px;font-size:24px;line-height:1;cursor:pointer;flex:none}
+  .hbtn[hidden]{display:none}
+  main{max-width:760px;margin:0 auto;padding:14px 14px calc(var(--tabh) + 90px + env(safe-area-inset-bottom))}
+  h2{font-size:17px;margin:22px 0 10px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:0 0 12px}
   .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
   .grow{flex:1;min-width:0}
   .muted{color:var(--soft);font-size:14px}
-  label{display:block;font-size:13px;font-weight:600;color:var(--soft);margin:10px 0 4px}
-  input,select,textarea{width:100%;font:inherit;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+  label{display:block;font-size:13px;font-weight:600;color:var(--soft);margin:12px 0 5px}
+  input,select,textarea{width:100%;font:inherit;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink)}
   textarea{min-height:90px;resize:vertical}
-  .btn{appearance:none;border:1px solid var(--line);background:#fff;color:var(--ink);font:inherit;font-weight:600;padding:9px 14px;border-radius:12px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+  .btn{appearance:none;border:1px solid var(--line);background:#fff;color:var(--ink);font:inherit;font-weight:600;padding:10px 14px;border-radius:12px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
   .btn.p{background:var(--brand);border-color:var(--brand);color:#fff}
   .btn.wa{background:var(--ok);border-color:var(--ok);color:#fff}
   .btn.sm{padding:6px 10px;font-size:14px;border-radius:10px}
   .btn.ghost{border-color:transparent;background:none;color:var(--soft)}
   .btn.done{background:#eef7f1;border-color:#cfe9d8;color:#1b7a45}
-  .chip{display:inline-block;padding:2px 10px;border-radius:999px;color:#fff;font-size:12px;font-weight:700}
-  .tag{display:inline-block;padding:3px 9px;border-radius:999px;background:#f1ede6;font-size:13px;margin:2px}
-  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
-  .stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
-  .stat b{display:block;font-size:24px}
-  .stat span{font-size:12px;color:var(--soft)}
-  .day{border-left:5px solid var(--line)}
-  .day .t{font-weight:700;margin-bottom:8px}
-  .slot{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px dashed var(--line)}
-  .slot:first-of-type{border-top:0}
-  .badge{min-width:52px;text-align:center;font-weight:800;border-radius:10px;padding:4px 6px;color:#fff;font-size:14px}
+  .btn.block{width:100%;padding:13px;font-size:16px;white-space:normal;text-align:center}
+  .btn:disabled{opacity:.45;cursor:default}
+  .btn.pulse{animation:pulse 1.4s ease-in-out infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(37,165,95,.5)}50%{box-shadow:0 0 0 8px rgba(37,165,95,0)}}
+  .tag{display:inline-block;padding:4px 10px;border-radius:999px;background:#f1ede6;font-size:14px;margin:2px 3px 2px 0}
+  .empty{text-align:center;padding:26px 12px;color:var(--soft)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media (max-width:560px){.grid2{grid-template-columns:1fr}}
+  details>summary{cursor:pointer;font-weight:600;list-style:none}
+  details>summary::-webkit-details-marker{display:none}
+  details>summary::before{content:"▸ ";color:var(--soft)}
+  details[open]>summary::before{content:"▾ "}
+
+  /* tab bar */
+  .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+  .tabbar button{flex:1;appearance:none;border:0;background:none;font:inherit;font-size:11px;font-weight:600;color:var(--soft);padding:8px 2px 7px;height:var(--tabh);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+  .tabbar button span{font-size:22px;line-height:1.1;filter:grayscale(1);opacity:.65}
+  .tabbar button.on{color:var(--brand)}
+  .tabbar button.on span{filter:none;opacity:1}
+  .fab{position:fixed;right:16px;bottom:calc(var(--tabh) + 14px + env(safe-area-inset-bottom));z-index:21;appearance:none;border:0;background:var(--ok);color:#fff;font:inherit;font-weight:700;font-size:16px;padding:14px 18px;border-radius:999px;box-shadow:0 8px 22px rgba(37,165,95,.4);cursor:pointer}
+  .fab[hidden]{display:none}
+
+  /* área */
+  .chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:0 0 12px}
+  .chipbtn{appearance:none;border:1px solid var(--line);background:#fff;font:inherit;font-size:13px;font-weight:600;padding:8px 2px;border-radius:999px;cursor:pointer;white-space:nowrap;color:var(--ink);overflow:hidden;text-overflow:ellipsis}
+  .chipbtn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .apill{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:15px}
+  .apill i{font-style:normal;width:28px;height:28px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;font-size:16px}
+
+  /* día */
+  .hero{border:2px solid var(--brand);box-shadow:0 6px 20px rgba(47,111,115,.12)}
+  .star{display:inline-block;background:var(--brand);color:#fff;font-size:12px;font-weight:800;letter-spacing:.04em;padding:3px 10px;border-radius:999px;margin-bottom:6px}
+  .dtitle{font-size:20px;font-weight:800;margin:0 0 4px}
+  .ablock{border-radius:14px;padding:10px 12px;margin-top:10px}
+  .slot{display:flex;gap:10px;align-items:flex-start;padding:7px 0}
+  .slot + .slot{border-top:1px dashed rgba(0,0,0,.08)}
+  .badge{min-width:58px;text-align:center;font-weight:800;border-radius:10px;padding:5px 6px;color:#fff;font-size:15px}
   .b-bad{background:var(--bad)} .b-warn{background:var(--warn)} .b-ok{background:var(--ok)}
-  .slot .n{font-size:13px;color:var(--soft);font-weight:600;min-width:90px;padding-top:4px}
+  .slot .n{font-size:13px;color:var(--soft);font-weight:700;min-width:84px;padding-top:5px}
+  .rc{appearance:none;border:1px solid rgba(0,0,0,.06);background:#fff;font:inherit;font-size:14px;cursor:pointer;color:var(--ink)}
+  .rc.on{background:#e9f7ef;border-color:#9fd6b4;color:#17663b;font-weight:700}
+  .mini{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px;font-size:13px;color:var(--soft);font-weight:600}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:3px;vertical-align:middle}
+  .acts{display:grid;gap:8px;margin-top:14px}
+
+  /* tabla */
   .tbl{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:#fff}
   table{border-collapse:collapse;width:100%;font-size:14px}
   th,td{padding:7px 6px;border-bottom:1px solid #f0ebe3;text-align:center;white-space:nowrap}
   th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:#fff;z-index:1;max-width:150px;overflow:hidden;text-overflow:ellipsis}
   th{font-size:12px;color:var(--soft)}
-  .cell{appearance:none;border:1px solid var(--line);background:#fafafa;border-radius:8px;min-width:44px;padding:5px 4px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;color:var(--soft)}
+  .cell{appearance:none;border:1px solid var(--line);background:#fafafa;border-radius:8px;min-width:44px;padding:6px 4px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;color:var(--soft)}
   .cell.v1,.cell.v2,.cell.v12{background:#e9f7ef;border-color:#bfe3cc;color:#1b7a45}
   .cell.v0{background:#fbecef;border-color:#f1c9d1;color:var(--bad)}
-  .vol{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid #f0ebe3}
+
+  /* convocatorias */
+  .conv{display:flex;gap:12px;align-items:center;cursor:pointer;border-left:6px solid}
+  .conv b{font-size:16px}
+  .vol{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid #f0ebe3}
   .vol:first-child{border-top:0}
-  .dates{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-  .dates .tag button{border:0;background:none;color:var(--bad);font-weight:800;cursor:pointer;padding:0 0 0 4px}
-  .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#26252c;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:9;max-width:90vw;white-space:pre-line;box-shadow:0 8px 24px rgba(0,0,0,.25)}
-  .paste{border:2px dashed #bcd6d6;background:var(--brand2)}
+  .dates{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .dates .tag button{border:0;background:none;color:var(--bad);font-weight:800;cursor:pointer;padding:0 0 0 4px;font-size:15px}
+  .areapick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .areapick button{appearance:none;font:inherit;font-weight:700;padding:12px 6px;border-radius:14px;border:2px solid var(--line);background:#fff;cursor:pointer;color:var(--ink)}
+  .areapick button span{display:block;font-size:22px}
+  .apill.sm{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;margin:4px 4px 0 0}
+  .vol[data-edit]{cursor:pointer}
+  .vol.flash{animation:flash 1.6s ease-out}
+  @keyframes flash{0%{background:#e9f7ef}100%{background:transparent}}
+  .seg{display:grid;grid-template-columns:1fr 1fr;background:#ebe5db;border-radius:12px;padding:3px}
+  .seg button{appearance:none;border:0;background:none;font:inherit;font-weight:600;font-size:15px;padding:9px;border-radius:10px;color:var(--soft);cursor:pointer}
+  .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  /* móviles: que nada se salga */
+  input,select,textarea{min-width:0;max-width:100%;font-size:16px}
+  input[type=date],input[type=month]{-webkit-appearance:none;appearance:none;min-height:46px;display:block}
+  .grid2>div{min-width:0}
+  .card,.sheet{overflow-wrap:anywhere}
+  .sheet{max-height:min(88vh, 88dvh)}
+  html,body{overflow-x:hidden}
+
+  /* hoja inferior */
+  .sheetbg{position:fixed;inset:0;background:rgba(20,20,30,.45);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+  .sheet{background:var(--bg);width:100%;max-width:640px;max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:14px 16px calc(18px + env(safe-area-inset-bottom))}
+  .sheet .grab{width:44px;height:5px;border-radius:5px;background:#d6cfc3;margin:0 auto 10px}
+  .sheet h3{margin:0 0 6px;font-size:19px}
   .steps{margin:6px 0 10px;padding-left:22px;font-size:14px;color:var(--soft)}
-  .steps li{margin:2px 0}
-  .btn.big{width:100%;justify-content:center;font-size:17px;padding:14px;margin-top:10px}
-  .btn:disabled{opacity:.45;cursor:default}
-  .btn.pulse{animation:pulse 1.4s ease-in-out infinite}
-  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(37,165,95,.5)}50%{box-shadow:0 0 0 8px rgba(37,165,95,0)}}
   .prev{margin-top:10px;background:#fff;border:1px solid #cfe9d8;border-radius:12px;padding:10px 12px;font-size:14px}
   .prev.bad{border-color:#f1c9d1;color:var(--bad)}
   .prev pre,.result pre{margin:6px 0 0;font:inherit;white-space:pre-wrap}
   .result{margin-top:10px;background:#e9f7ef;border:1px solid #bfe3cc;color:#17663b;border-radius:12px;padding:10px 12px;font-size:14px}
-  .tag.rc{border:1px solid transparent;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
-  .tag.rc.on{background:#e9f7ef;border-color:#9fd6b4;color:#17663b;font-weight:700}
-  .step{display:flex;align-items:center;justify-content:center;gap:8px}
-  .step button{appearance:none;border:1px solid var(--line);background:#fff;border-radius:50%;width:30px;height:30px;font-size:18px;font-weight:700;color:var(--brand);cursor:pointer;line-height:1}
-  .bigsel{font-size:17px;font-weight:600;padding:12px;margin-bottom:12px;border:2px solid var(--brand);color:var(--brand)}
-  .sundays{background:var(--brand2);border:1px solid #cfe1e1;border-radius:14px;padding:12px}
-  .sundays .row span{font-weight:600}
-  .empty{text-align:center;padding:26px 10px;color:var(--soft)}
-  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  @media (max-width:560px){.grid2{grid-template-columns:1fr}}
-  details summary{cursor:pointer;font-weight:600}
+  .toast{position:fixed;left:50%;bottom:calc(var(--tabh) + 24px);transform:translateX(-50%);background:#26252c;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:60;max-width:90vw;white-space:pre-line;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 </style>
 </head>
 <body>
-<header>
-  <div class="hrow"><button class="hbtn" id="backBtn" aria-label="Atrás" hidden>‹</button>
-    <div class="grow"><h1>Centro Voluntarias</h1><div class="s">Bebés · Maternal · Kinder</div></div>
-    <button class="hbtn" id="homeBtn" aria-label="Inicio">🏠</button></div>
-  <nav id="nav">
-    <button data-tab="tablero">Tablero</button>
-    <button data-tab="convocar">Convocar</button>
-    <button data-tab="vols">Voluntarias</button>
-    <button data-tab="ajustes" aria-label="Ajustes" title="Ajustes" style="font-size:18px;padding:6px 12px">⚙️</button>
-  </nav>
-</header>
+<header><div class="hrow">
+  <button class="hbtn" id="backBtn" aria-label="Atrás" hidden>‹</button>
+  <div class="grow"><h1 id="htitle">Centro Voluntarias</h1><div class="s" id="hsub">Bebés · Maternal · Kinder</div></div>
+</div></header>
 <main id="main"></main>
+<button class="fab" id="fab" hidden>📥 Pegar respuesta</button>
+<nav class="tabbar" id="tabbar">
+  <button data-tab="tablero"><span>🏠</span>Tablero</button>
+  <button data-tab="convocar"><span>📣</span>Convocar</button>
+  <button data-tab="vols"><span>👩‍👩‍👧</span>Voluntarias</button>
+  <button data-tab="ajustes"><span>⚙️</span>Ajustes</button>
+</nav>
 <script>
 (function(){
 const KEY = 'vk_panel_v1';
-const SALAS = ['Bebés','Maternal','Kinder'];
+const AREAS = [
+  {k:'Bebés', e:'👶', c:'#d9718f', l:'#fbe9ef'},
+  {k:'Maternal', e:'🧸', c:'#d8952a', l:'#fbf0dd'},
+  {k:'Kinder', e:'🎨', c:'#3f9a6e', l:'#e6f4ec'}];
+const SALAS = AREAS.map(a => a.k);
+const A = k => AREAS.find(a => a.k === k) || {k, e:'•', c:'#2f6f73', l:'#eef3f3'};
 const CYCLE = ['', '1', '2', '12', '0'];
+const WD = [['0','domingos'],['6','sábados'],['5','viernes'],['3','miércoles']];
 const $ = s => document.querySelector(s);
 const main = $('#main');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -129,28 +174,43 @@ const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
 const fdl = s => cap(pd(s).toLocaleDateString('es-MX', {weekday:'long', day:'numeric', month:'long'}));
 const fds = s => pd(s).toLocaleDateString('es-MX', {weekday:'short', day:'numeric', month:'short'});
 const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const monthName = ym => { const [y,m] = ym.split('-').map(Number); return cap(new Date(y, m-1, 1).toLocaleDateString('es-MX', {month:'long'})); };
+const TODAY = iso(new Date());
 function waNum(p){ let d = String(p||'').replace(/\D/g,''); if (d.length === 10) d = '52' + d; return d; }
 const wa = (phone, text) => 'https://wa.me/' + waNum(phone) + '?text=' + encodeURIComponent(text);
-const fill = (tpl, o) => tpl.replace(/\{(\w+)\}/g, (m,k) => o[k] ?? o[k.normalize('NFD').replace(/[\u0300-\u036f]/g,'')] ?? m);
+const fill = (tpl, o) => tpl.replace(/\{(\w+)\}/g, (m,k) => o[k] ?? o[k.normalize('NFD').replace(/[̀-ͯ]/g,'')] ?? m);
+const isoRe = /^\d{4}-\d\d-\d\d$/;
 
 // ---------- estado ----------
 function def(){ return {
-  phone:'', base:'', vols:[], convs:[], resp:{}, sent:{}, active:null, tab:'tablero',
+  phone:'', base:'', vols:[], convs:[], resp:{}, sent:{}, tab:'tablero', filter:'Todas', areaDefaults:{},
   tplInv:'Hola {nombre} 🌸 Ya están las fechas de {titulo} para {area}. ¿Me ayudas marcando cuándo puedes? Es un minuto 🙏\n👉 {enlace}',
   tplRec:'Hola {nombre} 🌸 Te recuerdo marcar tus fechas de {titulo} ({area}) cuando puedas 🙏\n👉 {enlace}',
   tplGrupo:'Hola chicas 🌸 Ya están las fechas de {titulo} para {area}. Abran el enlace, elijan su nombre y marquen cuándo pueden ayudar 🙏\n👉 {enlace}',
+  tplAyuda:'Hola chicas 🌸 Para el {fecha} todavía necesitamos voluntarias en {area}: {faltan}. ¿Quién nos echa la mano? 🙏\nMarca aquí 👉 {enlace}',
   quick:'' }; }
 let S;
 try { S = Object.assign(def(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch(e) { S = def(); }
+if (!S.tplAyuda) S.tplAyuda = def().tplAyuda;
 const save = () => localStorage.setItem(KEY, JSON.stringify(S));
 
-const conv = () => S.convs.find(c => c.id === S.active) || S.convs[S.convs.length-1] || null;
+const firstOf = v => v.first || (v.name||'').split(' ')[0];
+const lastOf = v => v.last ?? (v.name||'').split(' ').slice(1).join(' ');
 const volsOf = sala => S.vols.filter(v => (v.salas||[]).includes(sala)).sort((a,b) => a.name.localeCompare(b.name,'es'));
 const baseUrl = () => S.base || new URL('index.html', location.href).href.split('#')[0];
 const payload = c => ({c:c.id, t:c.title, s:c.sala, f:c.dates, r:c.reus, p:S.phone});
 const personalLink = (c,v) => baseUrl() + '#' + b64e({...payload(c), v:v.id, n:v.name});
 const groupLink = c => baseUrl() + '#' + b64e({...payload(c), l:volsOf(c.sala).map(v => [v.id, v.name])});
 const ansLabel = (c, a) => a === '0' ? 'no puede' : a === '12' ? 'ambas' : a ? c.reus[+a-1] : '';
+const vars = (c, v) => ({nombre:v ? firstOf(v) : '', titulo:c.title, sala:c.sala, area:c.sala, enlace: v ? personalLink(c,v) : groupLink(c)});
+const convLabel = c => `${c.title}${c.dates[0] && c.dates[0].slice(0,4) !== TODAY.slice(0,4) ? ' ' + c.dates[0].slice(0,4) : ''} · ${c.sala}`;
+const isActive = c => c.dates.some(d => d >= TODAY);
+const byFirst = (a,b) => (a.dates[0]||'').localeCompare(b.dates[0]||'');
+const activeConvs = () => S.convs.filter(isActive).sort(byFirst);
+const pastConvs = () => S.convs.filter(c => !isActive(c)).sort(byFirst).reverse();
+const convFor = (area, d) => S.convs.find(c => c.sala === area && c.dates.includes(d));
+const signed = (c, d, k) => S.vols.filter(v => (S.resp[c.id]?.[v.id]?.a[d] || '').includes(String(k)));
+const badgeCls = (n, need) => !need ? 'b-ok' : n === 0 ? 'b-bad' : n < need ? 'b-warn' : 'b-ok';
 
 function toast(msg){ document.querySelectorAll('.toast').forEach(x => x.remove()); const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
   document.body.appendChild(t); setTimeout(() => t.remove(), 3200); }
@@ -158,11 +218,31 @@ async function copy(text){ try { await navigator.clipboard.writeText(text); }
   catch(e){ const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
   toast('Copiado ✓'); }
 
+// ---------- hoja inferior ----------
+function sheet(html, bind){
+  closeSheet();
+  const bg = document.createElement('div'); bg.className = 'sheetbg'; bg.id = 'sheet';
+  bg.innerHTML = `<div class="sheet" role="dialog"><div class="grab"></div>${html}
+    <button class="btn ghost block" data-close style="margin-top:8px">Cerrar</button></div>`;
+  bg.addEventListener('click', e => { if (e.target === bg || e.target.closest('[data-close]')) closeSheet(); });
+  document.body.appendChild(bg); document.body.style.overflow = 'hidden';
+  if (bind) bind(bg);
+}
+function closeSheet(){ const s = $('#sheet'); if (s) { s.remove(); document.body.style.overflow = ''; } }
+function textSheet(title, desc, text){
+  sheet(`<h3>${esc(title)}</h3><p class="muted" style="margin:0 0 10px">${desc}</p>
+    <textarea id="shTxt" style="min-height:170px">${esc(text)}</textarea>
+    <div class="acts"><a class="btn wa block" id="shWa" target="_blank" rel="noopener" href="${esc(wa('', text))}">Abrir WhatsApp y elegir el grupo</a>
+    <button class="btn block" id="shCopy">Copiar texto</button></div>`, bg => {
+      const t = bg.querySelector('#shTxt');
+      t.oninput = () => bg.querySelector('#shWa').href = wa('', t.value);
+      bg.querySelector('#shCopy').onclick = () => copy(t.value);
+    });
+}
+
 // ---------- respuestas pegadas ----------
-const isoRe = /^\d{4}-\d\d-\d\d$/;
 function parseReplies(text){
-  const found = [...String(text).matchAll(/R:([A-Za-z0-9_-]{8,})/g)];
-  return found.map(m => {
+  return [...String(text).matchAll(/R:([A-Za-z0-9_-]{8,})/g)].map(m => {
     let o; try { o = b64d(m[1]); } catch(e) { return {err:'Un código no se pudo leer'}; }
     const c = S.convs.find(x => x.id === o.c);
     if (!c) return {err:`${o.n || 'Respuesta'}: es de una convocatoria que ya no está en el panel`};
@@ -175,9 +255,8 @@ function parseReplies(text){
   });
 }
 const summary = r => r.err ? '⚠️ ' + r.err :
-  `${r.name}${r.v ? '' : ' 🆕 se da de alta' + (r.tel ? ' · ' + r.tel : '')} · ${r.c.title} ${r.c.sala}\n` +
+  `${r.name}${r.v ? '' : ' 🆕 se da de alta' + (r.tel ? ' · ' + r.tel : '')} · ${r.c.sala}\n` +
   (Object.keys(r.a).sort().map(d => `   ${fds(d)}: ${ansLabel(r.c, r.a[d])}`).join('\n') || '   (sin fechas marcadas)');
-let lastResult = '';
 function commitReplies(list){
   const out = [];
   list.forEach(r => {
@@ -188,225 +267,345 @@ function commitReplies(list){
     if (!(v.salas||[]).includes(r.c.sala)) (v.salas ||= []).push(r.c.sala);
     const old = (S.resp[r.c.id] ||= {})[v.id];
     S.resp[r.c.id][v.id] = {a:r.a, ts:Date.now(), rc:old?.rc || {}};
-    S.active = r.c.id;
     out.push(summary({...r, v}));
   });
-  lastResult = out.join('\n');
-  save();
+  save(); return out.join('\n');
 }
-
-// ---------- vistas ----------
-function render(){
-  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === S.tab));
-  ({tablero, convocar, vols, ajustes})[S.tab]();
-}
-
-function convPicker(){
-  if (!S.convs.length) return '';
-  const c = conv();
-  return `<select id="pick" style="margin-bottom:12px">${S.convs.slice().reverse().map(x =>
-    `<option value="${esc(x.id)}" ${x.id===c.id?'selected':''}>${esc(x.title)} · ${esc(x.sala)}</option>`).join('')}</select>`;
-}
-
-function tablero(){
-  const c = conv();
-  const pasteBox = `<div class="card paste">
-    <b style="font-size:17px">📥 Registrar respuesta</b>
+function pasteSheet(){
+  sheet(`<h3>📥 Registrar respuesta</h3>
     <ol class="steps"><li>En WhatsApp mantén presionado su mensaje → <b>Copiar</b></li>
-      <li>Toca el cuadro de abajo → <b>Pegar</b></li><li>Toca el botón verde <b>Registrar</b></li></ol>
-    <textarea id="pasteTxt" placeholder="Mantén presionado aquí → Pegar" style="min-height:64px"></textarea>
+      <li>Toca el cuadro → <b>Pegar</b></li><li>Toca el botón verde <b>Registrar</b></li></ol>
+    <textarea id="pasteTxt" placeholder="Mantén presionado aquí → Pegar" style="min-height:90px"></textarea>
     <div id="pastePrev"></div>
-    <button class="btn wa big" id="pasteGo" disabled>✅ Registrar respuesta</button>
-    ${lastResult ? `<div class="result"><b>Registrado ✓</b><pre>${esc(lastResult)}</pre></div>` : ''}</div>`;
-  if (!c) { main.innerHTML = pasteBox + `<div class="empty card">Aún no hay convocatorias.<br><br><button class="btn p" data-go="convocar">Crear la primera</button></div>`; return bindCommon(); }
-  const people = volsOf(c.sala);
-  const R = S.resp[c.id] || {};
-  const answered = people.filter(v => R[v.id]);
-  const need = +c.need || 0;
-  let huecos = 0;
-  const days = c.dates.map(d => {
-    let rcN = 0, anyN = new Set();
-    const slots = [1,2].map(k => {
-      const vs = S.vols.filter(v => (R[v.id]?.a[d] || '').includes(String(k)));
-      const cls = vs.length === 0 ? 'b-bad' : vs.length < need ? 'b-warn' : 'b-ok';
-      if (vs.length < need) huecos++;
-      vs.forEach(v => anyN.add(v.id));
-      return `<div class="slot"><span class="badge ${cls}">${vs.length}${need?'/'+need:''}</span>
-        <span class="n">${esc(c.reus[k-1])}</span>
-        <span class="grow">${vs.map(v => { const on = !!R[v.id]?.rc?.[d];
-          return `<button class="tag rc ${on?'on':''}" data-rc="${esc(v.id)}|${esc(d)}">${on?'✓ ':''}${esc(v.name)}</button>`; }).join('') || '<span class="muted">Nadie aún</span>'}</span></div>`;
-    }).join('');
-    anyN.forEach(id => { if (R[id]?.rc?.[d]) rcN++; });
-    const full = [1,2].every(k => S.vols.filter(v => (R[v.id]?.a[d]||'').includes(String(k))).length >= need);
-    return `<div class="card day" style="border-left-color:${full?'var(--ok)':'var(--bad)'}">
-      <div class="t row"><span class="grow">${esc(fdl(d))}</span>${anyN.size ? `<span class="muted" style="font-weight:500">${rcN}/${anyN.size} reconfirmadas</span>` : ''}</div>${slots}</div>`;
-  }).join('');
-  const sentMap = S.sent[c.id] || {};
-  const grid = `<div class="tbl"><table><thead><tr><th>Voluntaria</th>${c.dates.map(d => `<th>${esc(fds(d))}</th>`).join('')}<th></th></tr></thead><tbody>
-    ${people.map(v => { const r = R[v.id];
-      return `<tr><td title="${esc(v.name)}">${esc(v.name)}</td>${c.dates.map(d => { const a = r?.a[d] || '';
-        return `<td><button class="cell v${a}" data-cell="${esc(v.id)}|${esc(d)}">${a==='0'?'✕':a==='12'?'1+2':a||'·'}</button></td>`; }).join('')}
-        <td>${r ? '<span class="muted">✓</span>' : v.phone ? `<a class="btn sm ${sentMap[v.id]?'':'wa'}" target="_blank" rel="noopener" href="${esc(wa(v.phone, fill(S.tplRec, vars(c,v))))}">Recordar</a>` : '<span class="muted">sin tel.</span>'}</td></tr>`; }).join('')}
-    </tbody></table></div>
-    <p class="muted">Toca una casilla para marcar a mano: · → 1ª → 2ª → ambas → no puede.</p>`;
-  main.innerHTML = pasteBox + convPicker() + `
-    <div class="stats">
-      <div class="stat"><b>${answered.length}/${people.length}</b><span>respondieron</span></div>
-      <div class="stat"><b style="color:${huecos?'var(--bad)':'var(--ok)'}">${huecos}</b><span>reuniones sin cubrir</span></div>
-      <div class="stat"><div class="step"><button data-need="-1">−</button><b>${need}</b><button data-need="1">+</button></div><span>se necesitan por reunión</span></div>
-    </div>
-    <h2>Cobertura · <span class="chip" style="background:var(--${esc(c.sala)})">${esc(c.sala)}</span></h2>
-    <p class="muted" style="margin-top:-4px">Cuando vuelvas a confirmar con alguien que sí va, toca su nombre: queda con ✓ verde.</p>${days}
-    <h2>Respuestas</h2>${people.length ? grid : '<div class="card empty">No hay voluntarias en esta área. Agrégalas en la pestaña Voluntarias.</div>'}`;
-  bindCommon();
+    <button class="btn wa block" id="pasteGo" disabled style="margin-top:10px">✅ Registrar respuesta</button>
+    <div id="pasteRes"></div>`, bg => {
+      const pt = bg.querySelector('#pasteTxt'), go = bg.querySelector('#pasteGo'), prev = bg.querySelector('#pastePrev');
+      let parsed = [];
+      const check = () => {
+        parsed = parseReplies(pt.value);
+        const ok = parsed.filter(r => !r.err).length;
+        go.disabled = !ok; go.classList.toggle('pulse', !!ok);
+        if (!pt.value.trim()) prev.innerHTML = '';
+        else if (!parsed.length) prev.innerHTML = `<div class="prev bad">No veo el código <b>R:…</b> en ese texto. Si te contestó con sus propias palabras, márcala en el Tablero, en “Marcar a mano”.</div>`;
+        else prev.innerHTML = `<div class="prev"><b>Esto se va a registrar:</b><pre>${esc(parsed.map(summary).join('\n'))}</pre></div>`;
+      };
+      pt.addEventListener('input', check); pt.addEventListener('paste', () => setTimeout(check, 30));
+      go.onclick = () => { const res = commitReplies(parsed); pt.value = ''; check();
+        bg.querySelector('#pasteRes').innerHTML = `<div class="result"><b>Registrado ✓</b><pre>${esc(res)}</pre><p style="margin:6px 0 0">Puedes pegar la siguiente.</p></div>`;
+        render(); };
+      setTimeout(() => pt.focus(), 50);
+    });
 }
 
-const firstOf = v => v.first || (v.name||'').split(' ')[0];
-const lastOf = v => v.last ?? (v.name||'').split(' ').slice(1).join(' ');
-function vars(c, v){ return {nombre:v ? firstOf(v) : '', titulo:c.title, sala:c.sala, area:c.sala, enlace: v ? personalLink(c,v) : groupLink(c)}; }
+// ---------- navegación ----------
+let nav = {tab:S.tab || 'tablero', sub:null};
+function go(tab, sub = null, push = true){
+  nav = {tab, sub}; S.tab = tab; save();
+  if (push) history.pushState(nav, '');
+  closeSheet(); render(); window.scrollTo(0,0);
+}
+function back(){ if (history.state && history.length > 1 && (history.state.sub || history.state.tab !== 'tablero')) history.back(); else go('tablero', null, false); }
+window.addEventListener('popstate', e => { nav = e.state || {tab:'tablero', sub:null}; S.tab = nav.tab; save(); closeSheet(); render(); window.scrollTo(0,0); });
+$('#tabbar').onclick = e => { const b = e.target.closest('button'); if (b) go(b.dataset.tab); };
+$('#backBtn').onclick = back;
+$('#fab').onclick = pasteSheet;
+
+const TITLES = {tablero:['Centro Voluntarias','Bebés · Maternal · Kinder'], convocar:['Convocar','Una por mes y por área'], vols:['Voluntarias','Tu lista por área'], ajustes:['Ajustes','Tu número y respaldo']};
+function render(){
+  document.querySelectorAll('#tabbar button').forEach(b => b.classList.toggle('on', b.dataset.tab === nav.tab));
+  $('#backBtn').hidden = !(nav.sub || nav.tab !== 'tablero');
+  $('#fab').hidden = nav.tab !== 'tablero';
+  const [t, s] = TITLES[nav.tab]; $('#htitle').textContent = t; $('#hsub').textContent = s;
+  ({tablero, convocar, vols, ajustes})[nav.tab]();
+}
+
+// ---------- tablero ----------
+function areaBlock(d, area, hero){
+  const a = A(area), c = convFor(area, d);
+  const head = `<span class="apill"><i style="background:#fff">${a.e}</i>${esc(area)}</span>`;
+  if (!c) return `<div class="ablock" style="background:${a.l}"><div class="row">${head}<span class="muted grow" style="text-align:right">Sin convocatoria</span></div></div>`;
+  const R = S.resp[c.id] || {}, need = +c.need || 0;
+  const slots = [1,2].map(k => { const vs = signed(c, d, k);
+    return `<div class="slot"><span class="badge ${badgeCls(vs.length, need)}">${vs.length}${need ? '/' + need : ''}</span>
+      <span class="n">${esc(c.reus[k-1])}</span>
+      <span class="grow">${vs.map(v => { const on = !!R[v.id]?.rc?.[d];
+        return `<button class="tag rc ${on?'on':''}" data-rc="${esc(c.id)}|${esc(v.id)}|${esc(d)}">${on?'✓ ':''}${esc(v.name)}</button>`; }).join('') || '<span class="muted">Nadie aún</span>'}</span></div>`; }).join('');
+  return `<div class="ablock" style="background:${a.l}">${head}${slots}</div>`;
+}
+function dayGaps(d, area){
+  const c = convFor(area, d); if (!c || !+c.need) return null;
+  const f = [1,2].map(k => { const n = +c.need - signed(c, d, k).length; return n > 0 ? `${n} en la ${c.reus[k-1]}` : null; }).filter(Boolean);
+  return f.length ? {c, faltan:f.join(' y ')} : null;
+}
+function rosterText(d, areas){
+  let t = `📋 Voluntarias · ${fdl(d)}\n`;
+  areas.forEach(area => { const c = convFor(area, d); if (!c) return;
+    t += `\n${A(area).e} ${area}\n`;
+    [1,2].forEach(k => { const vs = signed(c, d, k); t += `  ${c.reus[k-1]}: ${vs.length ? vs.map(v => v.name).join(', ') : '—'}\n`; }); });
+  return t.trim();
+}
+function tablero(){
+  const areas = S.filter === 'Todas' ? SALAS : [S.filter];
+  const chips = `<div class="chips">${['Todas', ...SALAS].map(x => `<button class="chipbtn ${S.filter===x?'on':''}" data-filter="${esc(x)}">${x==='Todas'?'Todas':A(x).e+' '+x}</button>`).join('')}</div>`;
+  const dates = [...new Set(S.convs.filter(c => areas.includes(c.sala)).flatMap(c => c.dates))].filter(d => d >= TODAY).sort();
+  if (!dates.length) {
+    main.innerHTML = chips + `<div class="card empty"><div style="font-size:40px">📅</div>No hay fechas próximas${S.filter!=='Todas' ? ' en ' + esc(S.filter) : ''}.<br><br><button class="btn p" id="goNew">➕ Crear convocatoria</button></div>`;
+    $('#goNew').onclick = () => go('convocar', 'new'); bindTablero(); return;
+  }
+  const d0 = dates[0];
+  const gaps = areas.map(a => ({a, g:dayGaps(d0, a)})).filter(x => x.g);
+  const hero = `<div class="card hero"><span class="star">⭐ ${d0 === TODAY ? 'HOY' : 'PRÓXIMA FECHA'}</span>
+    <div class="dtitle">${esc(fdl(d0))}</div>
+    ${areas.map(a => areaBlock(d0, a, true)).join('')}
+    <p class="muted" style="margin:10px 0 0">Toca un nombre si volviste a confirmar con ella: queda con ✓ (opcional).</p>
+    <div class="acts">
+      ${gaps.length ? `<p class="muted" style="margin:4px 0 0"><b>🙋 Solicitar más voluntarias al grupo:</b> arma un mensaje para el grupo de WhatsApp del área con las que faltan.</p>` +
+        gaps.map(x => `<button class="btn block" data-ayuda="${esc(x.a)}" style="border-color:${A(x.a).c};color:${A(x.a).c}">🙋 Solicitar voluntarias · ${A(x.a).e} ${esc(x.a)}</button>`).join('')
+        : `<div class="result" style="margin:0">✅ Todo cubierto para esta fecha</div>`}
+      <button class="btn block" id="roster">📋 Compartir lista de esta fecha</button>
+    </div></div>`;
+  const others = dates.slice(1, 9).map(d => `<details class="card"><summary><b>${esc(fdl(d))}</b>
+      <div class="mini">${areas.map(area => { const c = convFor(area, d); if (!c) return '';
+        return `<span>${A(area).e} ${[1,2].map(k => { const n = signed(c, d, k).length; return `<span class="dot" style="background:var(--${badgeCls(n, +c.need).slice(2)==='ok'?'ok':badgeCls(n,+c.need).slice(2)==='warn'?'warn':'bad'})"></span>${n}${+c.need ? '/' + c.need : ''}`; }).join(' ')}</span>`; }).join('')}</div></summary>
+      ${areas.map(a => areaBlock(d, a, false)).join('')}</details>`).join('');
+  // marcar a mano
+  const ac = activeConvs().filter(c => areas.includes(c.sala));
+  let gsel = ac.find(c => c.id === S.gridConv) || ac[0];
+  let grid = '';
+  if (gsel) {
+    const people = volsOf(gsel.sala), R = S.resp[gsel.id] || {}, sentMap = S.sent[gsel.id] || {};
+    const dd = gsel.dates;
+    grid = `<h2>✍️ Marcar a mano</h2>
+      <select id="gridSel" style="margin-bottom:10px">${ac.map(c => `<option value="${esc(c.id)}" ${c.id===gsel.id?'selected':''}>${esc(convLabel(c))}</option>`).join('')}</select>
+      ${people.length ? `<div class="tbl"><table><thead><tr><th>Voluntaria</th>${dd.map(d => `<th>${esc(fds(d))}</th>`).join('')}<th></th></tr></thead><tbody>
+      ${people.map(v => { const r = R[v.id];
+        return `<tr><td title="${esc(v.name)}">${esc(v.name)}</td>${dd.map(d => { const a = r?.a[d] || '';
+          return `<td><button class="cell v${a}" data-cell="${esc(gsel.id)}|${esc(v.id)}|${esc(d)}">${a==='0'?'✕':a==='12'?'1+2':a||'·'}</button></td>`; }).join('')}
+          <td>${r ? '<span class="muted">✓</span>' : v.phone ? `<a class="btn sm ${sentMap[v.id]?'':'wa'}" target="_blank" rel="noopener" href="${esc(wa(v.phone, fill(S.tplRec, vars(gsel,v))))}">Recordar</a>` : '<span class="muted">sin tel.</span>'}</td></tr>`; }).join('')}
+      </tbody></table></div>
+      <p class="muted">Toca una casilla: · → 1ª → 2ª → ambas → no puede. “Recordar” le manda un WhatsApp a quien no ha contestado.</p>`
+      : `<div class="card empty">Aún no hay voluntarias en ${esc(gsel.sala)}. Se dan de alta solas al pegar sus respuestas.</div>`}`;
+  }
+  main.innerHTML = chips + hero + (others ? `<h2>Próximas fechas</h2>${others}` : '') + grid;
+  bindTablero();
+  main.querySelectorAll('[data-ayuda]').forEach(b => b.onclick = () => {
+    const g = dayGaps(d0, b.dataset.ayuda);
+    textSheet(`🙋 Solicitar voluntarias · ${b.dataset.ayuda}`, 'Mensaje para el <b>grupo de WhatsApp</b> del área. Ya va armado con lo que falta; puedes cambiarlo.',
+      fill(S.tplAyuda, {fecha:fdl(d0).toLowerCase().replace(',', ''), area:b.dataset.ayuda, faltan:g.faltan, enlace:groupLink(g.c)}));
+  });
+  const ro = $('#roster'); if (ro) ro.onclick = () => textSheet('📋 Lista de esta fecha', 'Para mandarla al equipo o a las líderes.', rosterText(d0, areas));
+}
+function bindTablero(){
+  main.querySelectorAll('[data-filter]').forEach(b => b.onclick = () => { S.filter = b.dataset.filter; save(); render(); });
+  const gs = $('#gridSel'); if (gs) gs.onchange = () => { S.gridConv = gs.value; save(); keepScroll(render); };
+  main.querySelectorAll('[data-rc]').forEach(b => b.onclick = () => {
+    const [cid, vid, d] = b.dataset.rc.split('|'); const r = S.resp[cid]?.[vid]; if (!r) return;
+    r.rc ||= {}; if (r.rc[d]) delete r.rc[d]; else r.rc[d] = true; save(); keepScroll(render); });
+  main.querySelectorAll('[data-cell]').forEach(b => b.onclick = () => {
+    const [cid, vid, d] = b.dataset.cell.split('|');
+    const r = ((S.resp[cid] ||= {})[vid] ||= {a:{}, ts:Date.now(), rc:{}});
+    const next = CYCLE[(CYCLE.indexOf(r.a[d] || '') + 1) % CYCLE.length];
+    if (next) r.a[d] = next; else delete r.a[d];
+    if (!next || next === '0') delete (r.rc || {})[d];
+    if (!Object.keys(r.a).length) delete S.resp[cid][vid];
+    save(); keepScroll(render); });
+  main.querySelectorAll('details').forEach(dt => { const key = dt.querySelector('summary b')?.textContent; if (openDays.has(key)) dt.open = true;
+    dt.addEventListener('toggle', () => { if (dt.open) openDays.add(key); else openDays.delete(key); }); });
+}
+const openDays = new Set();
+function keepScroll(fn){ const y = window.scrollY; fn(); window.scrollTo(0, y); }
 
 // ---------- convocar ----------
-let draft = null, draftFor = null, grpTxt = null, editMode = false;
-const WD = [['0','domingos'],['6','sábados'],['5','viernes'],['3','miércoles']];
-function newDraft(){ return {title:'', sala:'Maternal', dates:[], reus:['1ª reunión','2ª reunión'], need:10, wd:'0'}; }
+let draft = null;
+function draftFrom(sala, ym, wd, base){
+  const d = A(sala), def0 = S.areaDefaults[sala] || {};
+  const dr = {sala, month:ym, wd:String(wd), reus:(base?.reus || def0.reus || ['1ª reunión','2ª reunión']).slice(), need:base?.need ?? def0.need ?? 10, dates:[]};
+  dr.dates = monthDates(ym, dr.wd); return dr;
+}
+function monthDates(ym, wd){ const [y,m] = ym.split('-').map(Number); const out = [];
+  for (let d = new Date(y, m-1, 1); d.getMonth() === m-1; d.setDate(d.getDate()+1)) if (d.getDay() === +wd) out.push(iso(d)); return out; }
+const nextYm = ym => { const [y,m] = ym.split('-').map(Number); return iso(new Date(y, m, 1)).slice(0,7); };
+const defaultYm = () => { const n = new Date(); return iso(new Date(n.getFullYear(), n.getMonth() + (n.getDate() > 20 ? 1 : 0), 1)).slice(0,7); };
+const convYm = c => (c.dates[0] || TODAY).slice(0,7);
+
 function convocar(){
-  let sel = S.convSel;
-  if (sel !== 'new' && !S.convs.find(x => x.id === sel)) sel = S.convs.length ? conv().id : 'new';
-  const c = sel === 'new' ? null : S.convs.find(x => x.id === sel);
-  if (c) S.active = c.id;
-  if (draftFor !== sel) { editMode = false; draft = c ? {title:c.title, sala:c.sala, dates:c.dates.slice(), reus:c.reus.slice(), need:c.need, wd:'0'} : newDraft(); draftFor = sel; grpTxt = null; }
-  const now = new Date(); const defMonth = iso(new Date(now.getFullYear(), now.getMonth() + (now.getDate() > 20 ? 1 : 0), 1)).slice(0,7);
-  const picker = `<select id="cpick" class="bigsel">
-    <option value="new" ${sel==='new'?'selected':''}>➕ Nueva convocatoria</option>
-    ${S.convs.slice().reverse().map(x => `<option value="${esc(x.id)}" ${x.id===sel?'selected':''}>📋 ${esc(x.title)} · ${esc(x.sala)}</option>`).join('')}</select>`;
-
-  const form = `
-    <div class="grid2"><div><label>Título</label><input id="cTitle" placeholder="Ej. Enero" value="${esc(draft.title)}"></div>
-    <div><label>Área</label><select id="cSala">${SALAS.map(s => `<option ${s===draft.sala?'selected':''}>${s}</option>`).join('')}</select></div></div>
-    <label>Fechas</label>
-    <div class="sundays">
-      <div class="row"><span>📅 Todos los</span>
-        <select id="cWd" style="width:auto">${WD.map(([v,t]) => `<option value="${v}" ${v===String(draft.wd)?'selected':''}>${t}</option>`).join('')}</select>
-        <span>de</span><input type="month" id="cMonth" value="${esc(draft.month || defMonth)}" style="width:auto;flex:1;min-width:140px"></div>
-      <button class="btn p" id="addMonth" style="width:100%;justify-content:center;margin-top:8px">Agregar esas fechas</button>
-    </div>
-    <div class="dates">${draft.dates.map(d => `<span class="tag">${esc(fds(d))}<button data-rm="${esc(d)}" aria-label="Quitar">×</button></span>`).join('') || '<span class="muted">Sin fechas aún</span>'}</div>
-    <details style="margin-top:8px"><summary class="muted" style="font-weight:500">+ Agregar una fecha suelta</summary>
-      <div class="row" style="margin-top:6px"><input type="date" id="cDate" style="width:auto;flex:1"><button class="btn" id="addDate">Agregar</button></div></details>
-    <div class="grid2"><div><label>Nombre 1ª reunión</label><input id="cR1" value="${esc(draft.reus[0])}" placeholder="1ª reunión · 9:00"></div>
-    <div><label>Nombre 2ª reunión</label><input id="cR2" value="${esc(draft.reus[1])}" placeholder="2ª reunión · 11:30"></div></div>
-    <label>¿Cuántas voluntarias necesitas por reunión?</label><input type="number" id="cNeed" min="0" max="60" value="${esc(draft.need)}" style="width:110px">
-    <div class="row" style="margin-top:14px"><button class="btn p" id="saveConv">${c ? 'Guardar cambios' : 'Crear convocatoria'}</button>
-      ${c ? '<button class="btn ghost" id="delConv" style="color:var(--bad)">Borrar convocatoria</button>' : ''}</div>`;
-
-  let body = '';
-  if (!c) {
-    body = `<div class="card"><b>Nueva convocatoria</b>${form}</div>`;
-  } else if (editMode) {
-    body = `<div class="card"><div class="row"><b class="grow">✏️ Editar “${esc(c.title)}”</b><button class="btn sm" id="cancelEdit">‹ Atrás</button></div>${form}</div>`;
-  } else {
-    const sentMap = S.sent[c.id] || {}; const R = S.resp[c.id] || {};
-    const people = volsOf(c.sala);
-    if (grpTxt === null) grpTxt = fill(S.tplGrupo, vars(c));
-    body = `<div class="card"><div class="row"><b class="grow">Enviar “${esc(c.title)}” · ${esc(c.sala)}</b><button class="btn sm" id="openEdit">✏️ Editar</button></div>
-      <p class="muted">${c.dates.map(fds).join(' · ')}</p>
-      <label>📣 Mensaje para el grupo de WhatsApp (ya va armado, puedes cambiarlo)</label>
-      <textarea id="grpTxt" style="min-height:120px">${esc(grpTxt)}</textarea>
-      <div class="row" style="margin-top:8px"><a class="btn wa" id="grpWa" target="_blank" rel="noopener" href="${esc(wa('', grpTxt))}">Abrir WhatsApp y elegir el grupo</a>
-      <button class="btn" id="grpCopy">Copiar</button>
-      <a class="btn ghost" target="_blank" rel="noopener" href="${esc(groupLink(c))}">Ver cómo lo ven ↗</a></div>
-      <p class="muted" style="margin:10px 0 0">Cada señora abre el enlace, elige su nombre (o lo escribe con su celular si no está) y te contesta. Las que no tengas se dan de alta solas al pegar su respuesta.</p>
-      </div>
-      <details class="card"><summary>💌 Enviar uno por uno (opcional)</summary>
-      ${people.length ? people.map(v => `<div class="vol"><span class="grow">${esc(v.name)}${R[v.id]?' <span class="tag">respondió ✓</span>':''}</span>
-        ${v.phone ? `<a class="btn sm ${sentMap[v.id]?'done':'wa'}" data-sent="${esc(v.id)}" target="_blank" rel="noopener" href="${esc(wa(v.phone, fill(S.tplInv, vars(c,v))))}">${sentMap[v.id]?'Enviado ✓':'Enviar'}</a>` : '<span class="muted">sin teléfono</span>'}</div>`).join('')
-        : '<p class="muted">Aún no tienes voluntarias dadas de alta en esta área. No pasa nada: manda el mensaje al grupo y se irán dando de alta solas.</p>'}</details>`;
-  }
-  main.innerHTML = picker + body + `
-    <details class="card"><summary>Textos de los mensajes</summary>
-      <p class="muted">Puedes usar {nombre}, {titulo}, {area} y {enlace}.</p>
+  const sub = nav.sub;
+  if (sub === 'new' || (sub && sub.startsWith('edit:'))) return convForm();
+  if (sub) { const c = S.convs.find(x => x.id === sub); if (c) return convDetail(c); }
+  const card = c => { const a = A(c.sala), R = S.resp[c.id] || {}, n = volsOf(c.sala).filter(v => R[v.id]).length;
+    return `<div class="card conv" data-open="${esc(c.id)}" style="border-left-color:${a.c}"><span style="font-size:26px">${a.e}</span>
+      <span class="grow"><b>${esc(convLabel(c))}</b><br><span class="muted">${c.dates.map(fds).join(' · ')}</span><br><span class="muted">${n} respondieron</span></span><span class="muted" style="font-size:22px">›</span></div>`; };
+  const act = activeConvs(), past = pastConvs();
+  main.innerHTML = `<button class="btn p block" id="newConv" style="margin-bottom:14px">➕ Nueva convocatoria</button>
+    ${act.length ? act.map(card).join('') : '<div class="card empty">No hay convocatorias activas.</div>'}
+    ${past.length ? `<details class="card" style="background:transparent;border-style:dashed"><summary>🗄️ Archivo · ${past.length} pasadas</summary><div style="margin-top:10px">${past.map(card).join('')}</div></details>` : ''}
+    <details class="card"><summary>✏️ Textos de los mensajes</summary>
+      <p class="muted">Puedes usar {nombre}, {titulo}, {area}, {enlace}; en “Solicitar voluntarias” también {fecha} y {faltan}.</p>
+      <label>Mensaje al grupo (convocatoria)</label><textarea data-tpl="tplGrupo">${esc(S.tplGrupo)}</textarea>
+      <label>Solicitar más voluntarias al grupo</label><textarea data-tpl="tplAyuda">${esc(S.tplAyuda)}</textarea>
       <label>Invitación personal</label><textarea data-tpl="tplInv">${esc(S.tplInv)}</textarea>
-      <label>Recordatorio</label><textarea data-tpl="tplRec">${esc(S.tplRec)}</textarea>
-      <label>Mensaje al grupo</label><textarea data-tpl="tplGrupo">${esc(S.tplGrupo)}</textarea></details>`;
-
-  $('#cpick').onchange = e => { S.convSel = e.target.value; save(); convocar(); };
-  const keep = () => { draft.title = $('#cTitle').value; draft.sala = $('#cSala').value; draft.reus = [$('#cR1').value, $('#cR2').value];
-    draft.need = $('#cNeed').value; draft.wd = $('#cWd').value; draft.month = $('#cMonth').value; };
-  const redraw = () => { const y = window.scrollY; convocar(); window.scrollTo(0, y); };
-  const addD = d => { if (d && !draft.dates.includes(d)) { draft.dates.push(d); draft.dates.sort(); } };
-  if ($('#cTitle')) {
-  $('#addDate').onclick = () => { keep(); addD($('#cDate').value); redraw(); };
-  $('#addMonth').onclick = () => { keep(); const [y,m] = (draft.month||'').split('-').map(Number); if (!y) return;
-    const wd = +draft.wd; let n = 0;
-    for (let d = new Date(y, m-1, 1); d.getMonth() === m-1; d.setDate(d.getDate()+1)) if (d.getDay() === wd) { addD(iso(d)); n++; }
-    if (!draft.title.trim()) draft.title = cap(new Date(y, m-1, 1).toLocaleDateString('es-MX', {month:'long'}));
-    toast(`${n} fechas agregadas`); redraw(); };
-  main.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { keep(); draft.dates = draft.dates.filter(d => d !== b.dataset.rm); redraw(); });
-  $('#saveConv').onclick = () => { keep();
-    if (!draft.title.trim()) return toast('Ponle un título (ej. Enero)');
-    if (!draft.dates.length) return toast('Agrega al menos una fecha');
-    const data = {title:draft.title.trim(), sala:draft.sala, dates:draft.dates.slice(),
-      reus:draft.reus.map((r,i) => r.trim() || `${i+1}ª reunión`), need:Math.max(0, +draft.need || 0)};
-    if (c) { Object.assign(c, data); draftFor = null; editMode = false; save(); toast('Cambios guardados ✓'); }
-    else { const nc = {id:uid(), ...data, created:Date.now()}; S.convs.push(nc); S.active = S.convSel = nc.id; draftFor = null; save(); toast('Convocatoria creada. Ahora envíala 👇'); }
-    convocar(); window.scrollTo(0,0); };
-  }
-  main.querySelectorAll('[data-tpl]').forEach(t => t.oninput = () => { S[t.dataset.tpl] = t.value; if (t.dataset.tpl === 'tplGrupo') grpTxt = null; save(); });
-  const oe = $('#openEdit'); if (oe) oe.onclick = () => { editMode = true; history.pushState({tab:S.tab, edit:true}, ''); convocar(); window.scrollTo(0,0); };
-  const ce = $('#cancelEdit'); if (ce) ce.onclick = () => goBack();
-  if (c && !editMode) {
-    $('#grpTxt').oninput = e => { grpTxt = e.target.value; $('#grpWa').href = wa('', grpTxt); };
-    $('#grpCopy').onclick = () => copy(grpTxt);
-    main.querySelectorAll('[data-sent]').forEach(a => a.addEventListener('click', () => { (S.sent[c.id] ||= {})[a.dataset.sent] = Date.now(); save(); setTimeout(() => { const y = window.scrollY; convocar(); window.scrollTo(0, y); }, 300); }));
-  }
-  if (c && editMode) {
-    $('#delConv').onclick = () => { if (!confirm(`¿Borrar “${c.title} · ${c.sala}” y sus respuestas?`)) return;
-      S.convs = S.convs.filter(x => x.id !== c.id); delete S.resp[c.id]; delete S.sent[c.id]; S.active = null; S.convSel = 'new'; draftFor = null; save(); convocar(); };
-  }
-  bindCommon();
+      <label>Recordatorio personal</label><textarea data-tpl="tplRec">${esc(S.tplRec)}</textarea></details>`;
+  $('#newConv').onclick = () => { draft = null; go('convocar', 'new'); };
+  main.querySelectorAll('[data-open]').forEach(el => el.onclick = () => go('convocar', el.dataset.open));
+  main.querySelectorAll('[data-tpl]').forEach(t => t.oninput = () => { S[t.dataset.tpl] = t.value; save(); });
 }
 
-let editing = null, filtro = '';
+let grpTxt = null, grpFor = null;
+function convDetail(c){
+  const a = A(c.sala), R = S.resp[c.id] || {}, sentMap = S.sent[c.id] || {}, people = volsOf(c.sala);
+  if (grpFor !== c.id) { grpTxt = fill(S.tplGrupo, vars(c)); grpFor = c.id; }
+  const sameNext = S.convs.find(x => x.sala === c.sala && convYm(x) === nextYm(convYm(c)));
+  main.innerHTML = `<div class="card" style="border-left:6px solid ${a.c}">
+      <div class="row"><span style="font-size:28px">${a.e}</span><span class="grow"><b style="font-size:18px">${esc(convLabel(c))}</b><br>
+      <span class="muted">${c.dates.map(fds).join(' · ')}</span><br><span class="muted">${esc(c.reus.join(' · '))} · ${+c.need || 0} por reunión</span></span></div>
+      <div class="grid2" style="margin-top:12px"><button class="btn" id="edit">✏️ Editar</button>
+      <button class="btn" id="nextM">${sameNext ? '➡️ Ver ' + esc(sameNext.title) : '➡️ Crear el siguiente mes'}</button></div></div>
+    <div class="card"><b>📣 Mensaje para el grupo de WhatsApp</b>
+      <p class="muted" style="margin:4px 0 8px">Ya va armado; puedes cambiarlo antes de enviar.</p>
+      <textarea id="grpTxt" style="min-height:130px">${esc(grpTxt)}</textarea>
+      <div class="acts"><a class="btn wa block" id="grpWa" target="_blank" rel="noopener" href="${esc(wa('', grpTxt))}">Abrir WhatsApp y elegir el grupo</a>
+      <div class="grid2"><button class="btn" id="grpCopy">Copiar</button><a class="btn" target="_blank" rel="noopener" href="${esc(groupLink(c))}">Ver cómo lo ven ↗</a></div></div>
+      <p class="muted" style="margin:10px 0 0">Cada señora abre el enlace, elige su nombre (o lo escribe con su celular) y te contesta. Las que no tengas se dan de alta solas al pegar su respuesta.</p></div>
+    <details class="card"><summary>💌 Enviar uno por uno (opcional)</summary><div style="margin-top:8px">
+      ${people.length ? people.map(v => `<div class="vol"><span class="grow">${esc(v.name)}${R[v.id]?' <span class="tag">respondió ✓</span>':''}</span>
+        ${v.phone ? `<a class="btn sm ${sentMap[v.id]?'done':'wa'}" data-sent="${esc(v.id)}" target="_blank" rel="noopener" href="${esc(wa(v.phone, fill(S.tplInv, vars(c,v))))}">${sentMap[v.id]?'Enviado ✓':'Enviar'}</a>` : '<span class="muted">sin teléfono</span>'}</div>`).join('')
+        : '<p class="muted">Aún no tienes voluntarias en esta área. Manda el mensaje al grupo y se irán dando de alta solas.</p>'}</div></details>`;
+  $('#grpTxt').oninput = e => { grpTxt = e.target.value; $('#grpWa').href = wa('', grpTxt); };
+  $('#grpCopy').onclick = () => copy(grpTxt);
+  $('#edit').onclick = () => { draft = null; go('convocar', 'edit:' + c.id); };
+  $('#nextM').onclick = () => { if (sameNext) return go('convocar', sameNext.id);
+    draft = draftFrom(c.sala, nextYm(convYm(c)), c.dates[0] ? pd(c.dates[0]).getDay() : 0, c); draft.fromNext = true; go('convocar', 'new'); };
+  main.querySelectorAll('[data-sent]').forEach(el => el.addEventListener('click', () => { (S.sent[c.id] ||= {})[el.dataset.sent] = Date.now(); save(); setTimeout(() => keepScroll(convocar), 300); }));
+}
+
+function convForm(){
+  const editId = nav.sub.startsWith('edit:') ? nav.sub.slice(5) : null;
+  const c = editId ? S.convs.find(x => x.id === editId) : null;
+  if (editId && !c) return go('convocar', null, false);
+  if (!draft || draft.for !== nav.sub) {
+    if (c) draft = {sala:c.sala, month:convYm(c), wd:String(c.dates[0] ? pd(c.dates[0]).getDay() : 0), reus:c.reus.slice(), need:c.need, dates:c.dates.slice()};
+    else if (!draft?.fromNext) draft = draftFrom(S.filter !== 'Todas' ? S.filter : 'Maternal', defaultYm(), '0');
+    draft.for = nav.sub;
+  }
+  const dr = draft;
+  main.innerHTML = `<div class="card"><b style="font-size:18px">${c ? '✏️ Editar convocatoria' : '➕ Nueva convocatoria'}</b>
+    <label>Área</label>
+    <div class="areapick">${AREAS.map(a => `<button data-area="${a.k}" style="${dr.sala===a.k?`border-color:${a.c};background:${a.l}`:''}"><span>${a.e}</span>${a.k}</button>`).join('')}</div>
+    <div class="grid2"><div><label>Mes</label><input type="month" id="fMonth" value="${esc(dr.month)}"></div>
+    <div><label>Días</label><select id="fWd">${WD.map(([v,t]) => `<option value="${v}" ${v===dr.wd?'selected':''}>Todos los ${t}</option>`).join('')}</select></div></div>
+    <label>Fechas (${dr.dates.length})</label>
+    <div class="dates">${dr.dates.map(d => `<span class="tag">${esc(fds(d))}<button data-rm="${esc(d)}" aria-label="Quitar">×</button></span>`).join('') || '<span class="muted">Sin fechas</span>'}</div>
+    <details style="margin-top:8px"><summary class="muted" style="font-weight:500">Agregar otra fecha de este mes</summary>
+      <div class="row" style="margin-top:6px"><input type="date" id="fDate" style="flex:1;width:auto"><button class="btn" id="addDate">Agregar</button></div></details>
+    <div class="grid2"><div><label>1ª reunión</label><input id="fR1" value="${esc(dr.reus[0])}" placeholder="1ª reunión · 9:00"></div>
+    <div><label>2ª reunión</label><input id="fR2" value="${esc(dr.reus[1])}" placeholder="2ª reunión · 11:30"></div></div>
+    <label>Voluntarias necesarias por reunión</label>
+    <div class="row"><button class="btn" data-nd="-1">−</button><input type="number" id="fNeed" min="0" max="60" value="${esc(dr.need)}" style="width:80px;text-align:center"><button class="btn" data-nd="1">+</button></div>
+    <p class="muted" style="margin:12px 0 0">El área recuerda horarios y cupo para la próxima vez.</p>
+    <div class="acts"><button class="btn p block" id="saveConv">${c ? 'Guardar cambios' : 'Crear convocatoria'}</button>
+      ${c ? '<button class="btn ghost" id="delConv" style="color:var(--bad)">Borrar convocatoria</button>' : ''}</div></div>`;
+  const keep = () => { dr.reus = [$('#fR1').value, $('#fR2').value]; dr.need = $('#fNeed').value; };
+  const redraw = () => keepScroll(convForm);
+  main.querySelectorAll('[data-area]').forEach(b => b.onclick = () => { keep(); dr.sala = b.dataset.area;
+    if (!c) { const d0 = S.areaDefaults[dr.sala]; if (d0) { dr.reus = d0.reus.slice(); dr.need = d0.need; } } redraw(); });
+  $('#fMonth').onchange = e => { keep(); if (!e.target.value) return; dr.month = e.target.value; dr.dates = monthDates(dr.month, dr.wd); redraw(); };
+  $('#fWd').onchange = e => { keep(); dr.wd = e.target.value; dr.dates = monthDates(dr.month, dr.wd); redraw(); };
+  main.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { keep(); dr.dates = dr.dates.filter(d => d !== b.dataset.rm); redraw(); });
+  $('#addDate').onclick = () => { keep(); const d = $('#fDate').value; if (!d) return;
+    if (d.slice(0,7) !== dr.month) return toast('Esa fecha es de otro mes. Cada convocatoria es de un solo mes.');
+    if (!dr.dates.includes(d)) { dr.dates.push(d); dr.dates.sort(); } redraw(); };
+  main.querySelectorAll('[data-nd]').forEach(b => b.onclick = () => { keep(); dr.need = Math.max(0, (+dr.need || 0) + +b.dataset.nd); redraw(); });
+  $('#saveConv').onclick = () => { keep();
+    if (!dr.dates.length) return toast('Agrega al menos una fecha');
+    const dup = S.convs.find(x => x.id !== c?.id && x.sala === dr.sala && convYm(x) === dr.month);
+    if (dup) { toast(`Ya existe ${convLabel(dup)}. Te la abro.`); draft = null; return go('convocar', dup.id); }
+    const clash = S.convs.find(x => x.id !== c?.id && x.sala === dr.sala && x.dates.some(d => dr.dates.includes(d)));
+    if (clash) return toast(`Esas fechas ya están en ${convLabel(clash)}`);
+    const data = {title:monthName(dr.month), sala:dr.sala, dates:dr.dates.slice().sort(),
+      reus:dr.reus.map((r,i) => r.trim() || `${i+1}ª reunión`), need:Math.max(0, +dr.need || 0)};
+    S.areaDefaults[dr.sala] = {reus:data.reus, need:data.need};
+    let id;
+    if (c) { Object.assign(c, data); id = c.id; grpFor = null; toast('Cambios guardados ✓'); }
+    else { id = uid(); S.convs.push({id, ...data, created:Date.now()}); toast('Convocatoria creada. Ahora mándala al grupo 👇'); }
+    save(); draft = null;
+    history.replaceState({tab:'convocar', sub:id}, ''); nav = {tab:'convocar', sub:id}; render(); window.scrollTo(0,0); };
+  const del = $('#delConv'); if (del) del.onclick = () => { if (!confirm(`¿Borrar “${convLabel(c)}” y sus respuestas?`)) return;
+    S.convs = S.convs.filter(x => x.id !== c.id); delete S.resp[c.id]; delete S.sent[c.id]; save(); draft = null;
+    history.replaceState({tab:'convocar', sub:null}, ''); nav = {tab:'convocar', sub:null}; render(); };
+}
+
+// ---------- voluntarias ----------
+let filtro = '', lastSaved = null;
+const areaPills = v => (v.salas||[]).map(s => `<span class="apill sm" style="background:${A(s).l};color:${A(s).c}">${A(s).e} ${esc(s)}</span>`).join('');
+function volRow(v, pills){
+  return `<div class="vol ${lastSaved===v.id?'flash':''}" data-edit="${esc(v.id)}" id="v-${esc(v.id)}"><span class="grow"><b>${esc(v.name)}</b>${!v.name.trim().includes(' ') ? ' <span class="tag" style="background:#fff3dc;color:#9a6a12;font-size:12px">falta apellido</span>' : ''}
+    <br>${pills ? areaPills(v) || '<span class="muted">sin área</span>' : `<span class="muted">${esc(v.phone || 'sin teléfono')}</span>`}</span>
+    ${v.phone ? `<a class="btn sm wa" data-stop target="_blank" rel="noopener" href="https://wa.me/${esc(waNum(v.phone))}">WhatsApp</a>` : ''}
+    <span class="muted" style="font-size:22px">›</span></div>`;
+}
+function volSheet(e){
+  sheet(`<h3>${e ? '✏️ Editar voluntaria' : '➕ Agregar voluntaria'}</h3>
+    <div class="grid2"><div><label>Nombre</label><input id="vFirst" placeholder="Ej. María José" autocapitalize="words" value="${esc(e ? firstOf(e) : '')}"></div>
+    <div><label>Apellido</label><input id="vLast" placeholder="Ej. Garza" autocapitalize="words" value="${esc(e ? lastOf(e) : '')}"></div></div>
+    <label>Celular (10 dígitos)</label><input id="vPhone" type="tel" inputmode="tel" value="${esc(e?.phone||'')}">
+    <label>Áreas</label><div class="areapick">${AREAS.map(a => { const on = (e?.salas || (S.filter !== 'Todas' ? [S.filter] : [])).includes(a.k);
+      return `<button data-sala="${a.k}" class="${on?'on':''}" style="${on?`border-color:${a.c};background:${a.l}`:''}"><span>${a.e}</span>${a.k}</button>`; }).join('')}</div>
+    <div class="acts"><button class="btn p block" id="vSave">${e ? 'Guardar cambios' : 'Agregar'}</button>
+    ${e ? '<button class="btn block" id="vDel" style="color:var(--bad);border-color:#f1c9d1">🗑️ Eliminar voluntaria</button>' : ''}</div>`, bg => {
+      bg.querySelectorAll('[data-sala]').forEach(b => b.onclick = () => { const a = A(b.dataset.sala); b.classList.toggle('on');
+        b.style.borderColor = b.classList.contains('on') ? a.c : ''; b.style.background = b.classList.contains('on') ? a.l : ''; });
+      bg.querySelector('#vSave').onclick = () => {
+        const first = bg.querySelector('#vFirst').value.trim().replace(/\s+/g,' '), last = bg.querySelector('#vLast').value.trim().replace(/\s+/g,' ');
+        if (!first) return toast('Escribe el nombre'); if (!last) return toast('Escribe también el apellido');
+        const name = first + ' ' + last, phone = bg.querySelector('#vPhone').value.trim();
+        const salas = [...bg.querySelectorAll('[data-sala].on')].map(x => x.dataset.sala);
+        const dup = S.vols.find(v => v.id !== e?.id && norm(v.name) === norm(name));
+        if (dup) return toast(`Ya tienes a ${dup.name} en la lista`);
+        let v = e; if (v) Object.assign(v, {name, first, last, phone, salas}); else { v = {id:uid(), name, first, last, phone, salas}; S.vols.push(v); }
+        save(); lastSaved = v.id; closeSheet(); toast(e ? 'Guardado ✓' : 'Agregada ✓'); vols();
+        const el = document.getElementById('v-' + v.id); if (el) el.scrollIntoView({block:'center'}); };
+      const del = bg.querySelector('#vDel'); if (del) del.onclick = () => { if (!confirm(`¿Eliminar a ${e.name}? También se borran sus respuestas.`)) return;
+        S.vols = S.vols.filter(v => v.id !== e.id); Object.values(S.resp).forEach(r => delete r[e.id]); save(); closeSheet(); toast('Eliminada'); vols(); };
+      if (!e) setTimeout(() => bg.querySelector('#vFirst').focus(), 60);
+    });
+}
 function vols(){
-  const list = SALAS.map(s => { const vs = volsOf(s).filter(v => !filtro || norm(v.name).includes(norm(filtro)));
-    return `<h2><span class="chip" style="background:var(--${s})">${s}</span> <span class="muted">${volsOf(s).length}</span></h2>
-    <div class="card">${vs.length ? vs.map(v => `<div class="vol"><span class="grow"><b>${esc(v.name)}</b>${v.name.trim().includes(' ') ? '' : ' <span class="tag" style="background:#fff3dc;color:#9a6a12">falta apellido</span>'}<br><span class="muted">${esc(v.phone || 'sin teléfono')}</span></span>
-      ${v.phone ? `<a class="btn sm wa" target="_blank" rel="noopener" href="https://wa.me/${esc(waNum(v.phone))}">WhatsApp</a>` : ''}
-      <button class="btn sm ghost" data-edit="${esc(v.id)}">Editar</button></div>`).join('') : '<p class="muted">Nadie aquí todavía.</p>'}</div>`; }).join('');
-  const sinSala = S.vols.filter(v => !(v.salas||[]).length);
-  const e = editing ? S.vols.find(v => v.id === editing) : null;
+  const q = norm(filtro), match = v => !q || norm(v.name).includes(q) || String(v.phone||'').replace(/\D/g,'').includes(q.replace(/\D/g,'') || '§');
+  const view = S.volView || 'area';
+  let list = '';
+  if (view === 'name') {
+    const vs = S.vols.filter(match).sort((a,b) => a.name.localeCompare(b.name,'es'));
+    list = `<div class="card">${vs.length ? vs.map(v => volRow(v, true)).join('') : '<p class="muted">Nadie con ese nombre.</p>'}</div>`;
+  } else {
+    list = SALAS.map(s => { const a = A(s), vs = volsOf(s).filter(match);
+      if (q && !vs.length) return '';
+      return `<h2><span class="apill"><i style="background:${a.l}">${a.e}</i>${s}</span> <span class="muted">${volsOf(s).length}</span></h2>
+      <div class="card">${vs.length ? vs.map(v => volRow(v, false)).join('') : '<p class="muted">Nadie aquí todavía.</p>'}</div>`; }).join('');
+    const sinSala = S.vols.filter(v => !(v.salas||[]).length && match(v));
+    if (sinSala.length) list += `<h2>Sin área</h2><div class="card">${sinSala.map(v => volRow(v, false)).join('')}</div>`;
+    if (q && !list) list = '<div class="card empty">Nadie con ese nombre.</div>';
+  }
   main.innerHTML = `
-    <div class="card"><b>${e ? 'Editar voluntaria' : 'Agregar voluntaria'}</b>
-      <div class="grid2"><div><label>Nombre</label><input id="vFirst" placeholder="Ej. María José" autocapitalize="words" value="${esc(e ? firstOf(e) : '')}"></div>
-      <div><label>Apellido</label><input id="vLast" placeholder="Ej. Garza" autocapitalize="words" value="${esc(e ? lastOf(e) : '')}"></div></div>
-      <label>Teléfono (10 dígitos)</label><input id="vPhone" type="tel" value="${esc(e?.phone||'')}">
-      <label>Áreas</label><div class="row">${SALAS.map(s => `<label style="margin:0;color:var(--ink);font-weight:500"><input type="checkbox" data-sala="${s}" style="width:auto" ${(e?.salas||[]).includes(s)?'checked':''}> ${s}</label>`).join('')}</div>
-      <div class="row" style="margin-top:12px"><button class="btn p" id="vSave">${e ? 'Guardar' : 'Agregar'}</button>
-      ${e ? '<button class="btn ghost" id="vCancel">Cancelar</button><button class="btn ghost" id="vDel" style="color:var(--bad)">Eliminar</button>' : ''}</div></div>
-    <details class="card"><summary>Pegar lista completa</summary>
-      <p class="muted">Una por renglón: <i>Nombre y apellido, teléfono, área</i>. El área puede ser bebés, maternal o kinder (o varias).</p>
-      <textarea id="bulk" placeholder="Mary López, 8112345678, maternal&#10;Ana Garza, 8187654321, bebés kinder"></textarea>
-      <button class="btn p" id="bulkGo" style="margin-top:8px">Importar</button></details>
+    <button class="btn p block" id="vAdd">➕ Agregar voluntaria</button>
+    <input id="vSearch" type="search" placeholder="🔎 Buscar voluntaria…" value="${esc(filtro)}" style="margin-top:10px" autocomplete="off">
+    <div class="seg" style="margin-top:10px"><button data-view="area" class="${view==='area'?'on':''}">Por área</button><button data-view="name" class="${view==='name'?'on':''}">Por nombre A–Z</button></div>
+    <p class="muted" style="margin:8px 2px 0">${S.vols.length} voluntarias · toca una para editarla</p>
+    ${list}
+    <h2>Más opciones</h2>
     <details class="card"><summary>💬 Mensaje rápido a varias</summary>
       <p class="muted">Escribe el mensaje y toca “Enviar” en cada una. Usa {nombre} para personalizar.</p>
       <select id="qSala"><option value="">Todas</option>${SALAS.map(s => `<option>${s}</option>`).join('')}</select>
       <textarea id="qTxt" style="margin-top:8px" placeholder="Hola {nombre}, mañana nos vemos a las 8:30 🌸">${esc(S.quick)}</textarea>
       <div id="qList" style="margin-top:8px"></div></details>
-    <input id="vSearch" placeholder="Buscar voluntaria…" value="${esc(filtro)}">
-    ${list}
-    ${sinSala.length ? `<h2>Sin área</h2><div class="card">${sinSala.map(v => `<div class="vol"><span class="grow">${esc(v.name)}</span><button class="btn sm ghost" data-edit="${esc(v.id)}">Editar</button></div>`).join('')}</div>` : ''}`;
-  $('#vSave').onclick = () => { const first = $('#vFirst').value.trim().replace(/\s+/g,' '), last = $('#vLast').value.trim().replace(/\s+/g,' ');
-    if (!first) return toast('Escribe el nombre'); if (!last) return toast('Escribe también el apellido');
-    const name = first + ' ' + last;
-    const salas = [...main.querySelectorAll('[data-sala]:checked')].map(x => x.dataset.sala);
-    if (e) Object.assign(e, {name, first, last, phone:$('#vPhone').value.trim(), salas});
-    else S.vols.push({id:uid(), name, first, last, phone:$('#vPhone').value.trim(), salas});
-    editing = null; save(); toast(e ? 'Guardado' : 'Agregada ✓'); vols(); };
-  if (e) { $('#vCancel').onclick = () => { editing = null; vols(); };
-    $('#vDel').onclick = () => { if (!confirm(`¿Eliminar a ${e.name}?`)) return; S.vols = S.vols.filter(v => v.id !== e.id);
-      Object.values(S.resp).forEach(r => delete r[e.id]); editing = null; save(); vols(); }; }
-  main.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => { editing = b.dataset.edit; vols(); window.scrollTo(0,0); });
-  $('#vSearch').oninput = ev => { filtro = ev.target.value; const pos = ev.target.selectionStart; vols(); const i = $('#vSearch'); i.focus(); i.setSelectionRange(pos,pos); };
+    <details class="card"><summary>📋 Pegar lista completa</summary>
+      <p class="muted">Una por renglón: <i>Nombre y apellido, teléfono, área</i>. El área puede ser bebés, maternal o kinder (o varias).</p>
+      <textarea id="bulk" placeholder="Mary López, 8112345678, maternal&#10;Ana Garza, 8187654321, bebés kinder"></textarea>
+      <button class="btn p" id="bulkGo" style="margin-top:8px">Importar</button></details>`;
+  lastSaved = null;
+  $('#vAdd').onclick = () => volSheet(null);
+  main.querySelectorAll('[data-edit]').forEach(el => el.onclick = ev => { if (ev.target.closest('[data-stop]')) return; volSheet(S.vols.find(v => v.id === el.dataset.edit)); });
+  main.querySelectorAll('[data-view]').forEach(b => b.onclick = () => { S.volView = b.dataset.view; save(); vols(); });
+  $('#vSearch').oninput = ev => { filtro = ev.target.value; const pos = ev.target.selectionStart; vols(); const i = $('#vSearch'); i.focus(); try { i.setSelectionRange(pos,pos); } catch(e) {} };
   $('#bulkGo').onclick = () => { let n = 0, sinAp = 0;
     $('#bulk').value.split('\n').map(l => l.trim()).filter(Boolean).forEach(l => {
       const parts = l.split(/[,;\t]/).map(x => x.trim()); const name = (parts[0]||'').replace(/\s+/g,' '); if (!name) return;
@@ -415,32 +614,33 @@ function vols(){
       const rest = norm(parts.slice(1).join(' '));
       const salas = SALAS.filter(s => rest.includes(norm(s).slice(0,4)));
       const ex = S.vols.find(v => norm(v.name) === norm(name));
-      if (ex) { if (phone) ex.phone = phone; salas.forEach(s => ex.salas.includes(s) || ex.salas.push(s)); }
-      else S.vols.push({id:uid(), name, phone, salas});
+      if (ex) { if (phone) ex.phone = phone; salas.forEach(s => (ex.salas ||= []).includes(s) || ex.salas.push(s)); }
+      else { const pp = name.split(' '); S.vols.push({id:uid(), name, first:pp[0], last:pp.slice(1).join(' '), phone, salas}); }
       n++; });
-    save(); toast(`${n} voluntaria${n===1?'':'s'} importada${n===1?'':'s'}` + (sinAp ? `\n⚠️ ${sinAp} sin apellido: agrégaselo con Editar` : '')); vols(); };
+    save(); toast(`${n} voluntaria${n===1?'':'s'} importada${n===1?'':'s'}` + (sinAp ? `\n⚠️ ${sinAp} sin apellido: tócala para agregárselo` : '')); vols(); };
   const qRender = () => { const sala = $('#qSala').value; const txt = $('#qTxt').value;
     const vs = (sala ? volsOf(sala) : S.vols.slice().sort((a,b) => a.name.localeCompare(b.name,'es'))).filter(v => v.phone);
     $('#qList').innerHTML = !txt.trim() ? '' : vs.map(v => `<div class="vol"><span class="grow">${esc(v.name)}</span>
       <a class="btn sm wa" target="_blank" rel="noopener" href="${esc(wa(v.phone, fill(txt, {nombre:firstOf(v)})))}" data-q>Enviar</a></div>`).join('') || '<p class="muted">Nadie con teléfono.</p>';
     $('#qList').querySelectorAll('[data-q]').forEach(a => a.addEventListener('click', () => { a.classList.remove('wa'); a.classList.add('done'); a.textContent = 'Enviado ✓'; })); };
   $('#qSala').onchange = qRender; $('#qTxt').oninput = () => { S.quick = $('#qTxt').value; save(); qRender(); }; qRender();
-  bindCommon();
 }
 
+// ---------- ajustes ----------
 function ajustes(){
-  main.innerHTML = `<div class="card"><b>Tu WhatsApp</b>
+  main.innerHTML = `<div class="card"><b>📞 Tu WhatsApp</b>
       <p class="muted">A este número llegan las respuestas de las señoras.</p>
       <input id="aPhone" type="tel" placeholder="81 1234 5678" value="${esc(S.phone)}"></div>
-    <div class="card"><b>Dirección de la página de las señoras</b>
-      <p class="muted">Déjalo vacío si esta página y la de las señoras están en el mismo sitio.</p>
-      <input id="aBase" placeholder="${esc(new URL('index.html', location.href).href.split('#')[0])}" value="${esc(S.base)}"></div>
-    <div class="card"><b>Respaldo</b>
+    <div class="card"><b>💾 Respaldo</b>
       <p class="muted">Todo se guarda solo en este teléfono. Descarga un respaldo de vez en cuando o para pasarlo a otro aparato.</p>
       <div class="row"><button class="btn" id="exp">Descargar respaldo</button>
-      <label class="btn" style="margin:0;color:var(--ink)">Cargar respaldo<input type="file" id="imp" accept=".json,application/json" hidden></label></div></div>
-    <div class="card"><b>Resumen</b><p class="muted">${S.vols.length} voluntarias · ${S.convs.length} convocatorias</p>
-      <button class="btn ghost" id="wipe" style="color:var(--bad)">Borrar todo</button></div>`;
+      <label class="btn" style="margin:0;color:var(--ink);font-size:16px">Cargar respaldo<input type="file" id="imp" accept=".json,application/json" hidden></label></div></div>
+    <details class="card"><summary>Avanzado</summary>
+      <label>Dirección de la página de las señoras</label>
+      <p class="muted" style="margin:0 0 6px">Déjalo vacío si esta página y la de las señoras están en el mismo sitio.</p>
+      <input id="aBase" placeholder="${esc(new URL('index.html', location.href).href.split('#')[0])}" value="${esc(S.base)}">
+      <p class="muted" style="margin-top:14px">${S.vols.length} voluntarias · ${S.convs.length} convocatorias</p>
+      <button class="btn ghost" id="wipe" style="color:var(--bad)">Borrar todo</button></details>`;
   $('#aPhone').oninput = e => { S.phone = e.target.value.trim(); save(); };
   $('#aBase').oninput = e => { S.base = e.target.value.trim(); save(); };
   $('#exp').onclick = () => { const a = document.createElement('a');
@@ -450,62 +650,12 @@ function ajustes(){
     try { const d = JSON.parse(await f.text()); if (!Array.isArray(d.vols)) throw 0;
       if (!confirm('¿Reemplazar todo lo de este teléfono con el respaldo?')) return;
       S = Object.assign(def(), d); save(); toast('Respaldo cargado ✓'); render(); } catch(err) { toast('Ese archivo no es un respaldo válido'); } };
-  $('#wipe').onclick = () => { if (!confirm('¿Borrar TODAS las voluntarias, convocatorias y respuestas?')) return; S = def(); save(); render(); };
+  $('#wipe').onclick = () => { if (!confirm('¿Borrar TODAS las voluntarias, convocatorias y respuestas?')) return; S = def(); save(); go('tablero'); };
 }
 
-function bindCommon(){
-  const bb = $('#backBtn'); if (bb) bb.hidden = !(editMode || editing || S.tab !== 'tablero');
-  const p = $('#pick'); if (p) p.onchange = () => { S.active = S.convSel = p.value; lastResult = ''; save(); render(); };
-  main.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { S.tab = b.dataset.go; save(); render(); });
-  const pt = $('#pasteTxt'), go = $('#pasteGo'), prev = $('#pastePrev');
-  if (pt) {
-    let parsed = [];
-    const check = () => {
-      parsed = parseReplies(pt.value);
-      const ok = parsed.filter(r => !r.err);
-      if (!pt.value.trim()) { prev.innerHTML = ''; go.disabled = true; go.classList.remove('pulse'); return; }
-      if (!parsed.length) { prev.innerHTML = `<div class="prev bad">No veo el código <b>R:…</b> en ese texto. Si te contestó con sus propias palabras, márcala tocando las casillas de la tabla <b>Respuestas</b> más abajo.</div>`; go.disabled = true; go.classList.remove('pulse'); return; }
-      prev.innerHTML = `<div class="prev"><b>Esto se va a registrar:</b><pre>${esc(parsed.map(summary).join('\n'))}</pre></div>`;
-      go.disabled = !ok.length; go.classList.toggle('pulse', !!ok.length);
-    };
-    pt.addEventListener('input', check);
-    pt.addEventListener('paste', () => setTimeout(check, 30));
-    go.onclick = () => { if (!parsed.filter(r => !r.err).length) return; commitReplies(parsed); render(); toast('Registrado ✓'); };
-  }
-  main.querySelectorAll('[data-need]').forEach(b => b.onclick = () => { const c = conv(); c.need = Math.max(0, (+c.need || 0) + +b.dataset.need); save(); const y = window.scrollY; tablero(); window.scrollTo(0, y); });
-  main.querySelectorAll('[data-rc]').forEach(b => b.onclick = () => {
-    const c = conv(); const [vid, d] = b.dataset.rc.split('|'); const r = S.resp[c.id]?.[vid]; if (!r) return;
-    r.rc ||= {}; if (r.rc[d]) delete r.rc[d]; else r.rc[d] = true;
-    save(); const y = window.scrollY; tablero(); window.scrollTo(0, y); });
-  main.querySelectorAll('[data-cell]').forEach(b => b.onclick = () => {
-    const c = conv(); const [vid, d] = b.dataset.cell.split('|');
-    const r = ((S.resp[c.id] ||= {})[vid] ||= {a:{}, ts:Date.now(), rc:{}});
-    const next = CYCLE[(CYCLE.indexOf(r.a[d] || '') + 1) % CYCLE.length];
-    if (next) r.a[d] = next; else delete r.a[d];
-    if (!next || next === '0') delete (r.rc || {})[d];
-    if (!Object.keys(r.a).length) delete S.resp[c.id][vid];
-    save(); const y = window.scrollY; tablero(); window.scrollTo(0, y); });
-}
-
-// ---------- navegación: atrás / inicio ----------
-function goTab(tab, push = true){
-  if (tab === S.tab && !editMode && !editing) { window.scrollTo(0,0); return; }
-  editMode = false; draftFor = null; editing = null;
-  S.tab = tab; save(); if (push) history.pushState({tab}, ''); render(); window.scrollTo(0,0);
-}
-function goBack(){ if (history.state && (history.state.tab || history.state.edit) && history.length > 1) history.back(); else goTab('tablero', false); }
-window.addEventListener('popstate', e => {
-  const st = e.state || {tab:'tablero'};
-  editMode = !!st.edit; if (!st.edit) draftFor = null; editing = null;
-  S.tab = st.tab || 'tablero'; save(); render(); window.scrollTo(0,0);
-});
-const _render = render;
-render = function(){ _render(); $('#backBtn').hidden = !(editMode || editing || S.tab !== 'tablero'); };
-$('#nav').onclick = e => { const t = e.target.closest('button'); if (!t) return; goTab(t.dataset.tab); };
-$('#homeBtn').onclick = () => goTab('tablero');
-$('#backBtn').onclick = () => { if (editMode || editing) { if (editing) { editing = null; render(); window.scrollTo(0,0); } else goBack(); } else goBack(); };
-history.replaceState({tab:S.tab}, '');
-if (!S.phone && !S.vols.length) S.tab = 'ajustes';
+// ---------- inicio ----------
+if (!S.phone && !S.vols.length && !S.convs.length) nav.tab = 'ajustes';
+history.replaceState(nav, '');
 render();
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 if (!S.phone) setTimeout(() => toast('Primero escribe tu número de WhatsApp 👇'), 300);
