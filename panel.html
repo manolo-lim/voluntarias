@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Centro de voluntarias · Paola</title>
+<style>
+  :root{
+    --bg:#f6f3ee; --card:#fff; --ink:#26252c; --soft:#6f6a78; --line:#e6dfd4;
+    --brand:#2f6f73; --brand2:#e7f1f1; --ok:#25a55f; --warn:#d8952a; --bad:#c2445a;
+    --Bebés:#d9718f; --Maternal:#d8952a; --Kinder:#3f9a6e;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+  header{position:sticky;top:0;z-index:5;background:var(--brand);color:#fff;padding:12px 16px 0}
+  header h1{margin:0;font-size:19px}
+  header .s{opacity:.8;font-size:13px}
+  nav{display:flex;gap:4px;margin-top:10px;overflow-x:auto}
+  nav button{appearance:none;border:0;background:none;color:#fff;opacity:.75;font:inherit;font-weight:600;padding:9px 12px;border-radius:10px 10px 0 0;cursor:pointer;white-space:nowrap}
+  nav button.on{background:var(--bg);color:var(--brand);opacity:1}
+  main{max-width:860px;margin:0 auto;padding:16px 14px 80px}
+  h2{font-size:18px;margin:22px 0 10px}
+  h2:first-child{margin-top:4px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 12px}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .grow{flex:1;min-width:0}
+  .muted{color:var(--soft);font-size:14px}
+  label{display:block;font-size:13px;font-weight:600;color:var(--soft);margin:10px 0 4px}
+  input,select,textarea{width:100%;font:inherit;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+  textarea{min-height:90px;resize:vertical}
+  .btn{appearance:none;border:1px solid var(--line);background:#fff;color:var(--ink);font:inherit;font-weight:600;padding:9px 14px;border-radius:12px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+  .btn.p{background:var(--brand);border-color:var(--brand);color:#fff}
+  .btn.wa{background:var(--ok);border-color:var(--ok);color:#fff}
+  .btn.sm{padding:6px 10px;font-size:14px;border-radius:10px}
+  .btn.ghost{border-color:transparent;background:none;color:var(--soft)}
+  .btn.done{background:#eef7f1;border-color:#cfe9d8;color:#1b7a45}
+  .chip{display:inline-block;padding:2px 10px;border-radius:999px;color:#fff;font-size:12px;font-weight:700}
+  .tag{display:inline-block;padding:3px 9px;border-radius:999px;background:#f1ede6;font-size:13px;margin:2px}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+  .stat b{display:block;font-size:24px}
+  .stat span{font-size:12px;color:var(--soft)}
+  .day{border-left:5px solid var(--line)}
+  .day .t{font-weight:700;margin-bottom:8px}
+  .slot{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px dashed var(--line)}
+  .slot:first-of-type{border-top:0}
+  .badge{min-width:52px;text-align:center;font-weight:800;border-radius:10px;padding:4px 6px;color:#fff;font-size:14px}
+  .b-bad{background:var(--bad)} .b-warn{background:var(--warn)} .b-ok{background:var(--ok)}
+  .slot .n{font-size:13px;color:var(--soft);font-weight:600;min-width:90px;padding-top:4px}
+  .tbl{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:#fff}
+  table{border-collapse:collapse;width:100%;font-size:14px}
+  th,td{padding:7px 6px;border-bottom:1px solid #f0ebe3;text-align:center;white-space:nowrap}
+  th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:#fff;z-index:1;max-width:150px;overflow:hidden;text-overflow:ellipsis}
+  th{font-size:12px;color:var(--soft)}
+  .cell{appearance:none;border:1px solid var(--line);background:#fafafa;border-radius:8px;min-width:44px;padding:5px 4px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;color:var(--soft)}
+  .cell.v1,.cell.v2,.cell.v12{background:#e9f7ef;border-color:#bfe3cc;color:#1b7a45}
+  .cell.v0{background:#fbecef;border-color:#f1c9d1;color:var(--bad)}
+  .vol{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid #f0ebe3}
+  .vol:first-child{border-top:0}
+  .dates{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .dates .tag button{border:0;background:none;color:var(--bad);font-weight:800;cursor:pointer;padding:0 0 0 4px}
+  .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#26252c;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:9;max-width:90vw;white-space:pre-line;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+  .paste{border:2px dashed #bcd6d6;background:var(--brand2)}
+  .empty{text-align:center;padding:26px 10px;color:var(--soft)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media (max-width:560px){.grid2{grid-template-columns:1fr}}
+  details summary{cursor:pointer;font-weight:600}
+</style>
+</head>
+<body>
+<header>
+  <h1>Centro de voluntarias</h1>
+  <div class="s">Bebés · Maternal · Kinder</div>
+  <nav id="nav">
+    <button data-tab="tablero">Tablero</button>
+    <button data-tab="convocar">Convocar</button>
+    <button data-tab="vols">Voluntarias</button>
+    <button data-tab="ajustes">Ajustes</button>
+  </nav>
+</header>
+<main id="main"></main>
+<script>
+(function(){
+const KEY = 'vk_panel_v1';
+const SALAS = ['Bebés','Maternal','Kinder'];
+const CYCLE = ['', '1', '2', '12', '0'];
+const $ = s => document.querySelector(s);
+const main = $('#main');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Math.random().toString(36).slice(2, 8);
+const norm = s => String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+function b64d(s){ s = s.replace(/-/g,'+').replace(/_/g,'/'); while (s.length % 4) s += '=';
+  const bin = atob(s); return JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0)))); }
+function b64e(o){ const b = new TextEncoder().encode(JSON.stringify(o)); let bin=''; b.forEach(x => bin += String.fromCharCode(x));
+  return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
+const pd = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+const fdl = s => cap(pd(s).toLocaleDateString('es-MX', {weekday:'long', day:'numeric', month:'long'}));
+const fds = s => pd(s).toLocaleDateString('es-MX', {weekday:'short', day:'numeric', month:'short'});
+const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+function waNum(p){ let d = String(p||'').replace(/\D/g,''); if (d.length === 10) d = '52' + d; return d; }
+const wa = (phone, text) => 'https://wa.me/' + waNum(phone) + '?text=' + encodeURIComponent(text);
+const fill = (tpl, o) => tpl.replace(/\{(\w+)\}/g, (m,k) => o[k] ?? m);
+
+// ---------- estado ----------
+function def(){ return {
+  phone:'', base:'', vols:[], convs:[], resp:{}, sent:{}, active:null, tab:'tablero',
+  tplInv:'Hola {nombre} 🌸 Ya están las fechas de {titulo} para {sala}. ¿Me ayudas marcando cuándo puedes? Es un minuto 🙏\n👉 {enlace}',
+  tplRec:'Hola {nombre} 🌸 Te recuerdo marcar tus fechas de {titulo} ({sala}) cuando puedas 🙏\n👉 {enlace}',
+  tplGrupo:'Hola chicas 🌸 Ya están las fechas de {titulo} para {sala}. Abran el enlace, elijan su nombre y marquen cuándo pueden ayudar 🙏\n👉 {enlace}',
+  quick:'' }; }
+let S;
+try { S = Object.assign(def(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch(e) { S = def(); }
+const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+
+const conv = () => S.convs.find(c => c.id === S.active) || S.convs[S.convs.length-1] || null;
+const volsOf = sala => S.vols.filter(v => (v.salas||[]).includes(sala)).sort((a,b) => a.name.localeCompare(b.name,'es'));
+const baseUrl = () => S.base || new URL('index.html', location.href).href.split('#')[0];
+const payload = c => ({c:c.id, t:c.title, s:c.sala, f:c.dates, r:c.reus, p:S.phone});
+const personalLink = (c,v) => baseUrl() + '#' + b64e({...payload(c), v:v.id, n:v.name});
+const groupLink = c => baseUrl() + '#' + b64e({...payload(c), l:volsOf(c.sala).map(v => [v.id, v.name])});
+const ansLabel = (c, a) => a === '0' ? 'no puede' : a === '12' ? 'ambas' : a ? c.reus[+a-1] : '';
+
+function toast(msg){ const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), 3200); }
+async function copy(text){ try { await navigator.clipboard.writeText(text); }
+  catch(e){ const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+  toast('Copiado ✓'); }
+
+// ---------- respuestas pegadas ----------
+function ingest(text){
+  const found = [...String(text).matchAll(/R:([A-Za-z0-9_-]{8,})/g)];
+  if (!found.length) { toast('No encontré el código "R:…" en el mensaje.\nMárcalo a mano en la tabla.'); return; }
+  const out = [];
+  for (const m of found) {
+    let o; try { o = b64d(m[1]); } catch(e) { out.push('⚠️ Un código no se pudo leer'); continue; }
+    const c = S.convs.find(x => x.id === o.c);
+    if (!c) { out.push(`⚠️ ${o.n || 'Respuesta'}: convocatoria que no está en este panel`); continue; }
+    let v = S.vols.find(x => o.v && x.id === o.v) || S.vols.find(x => norm(x.name) === norm(o.n));
+    let nueva = false;
+    if (!v) { v = {id:uid(), name:(o.n||'Sin nombre').slice(0,60), phone:'', salas:[c.sala]}; S.vols.push(v); nueva = true; }
+    if (!(v.salas||[]).includes(c.sala)) (v.salas ||= []).push(c.sala);
+    const a = {};
+    Object.entries(o.a || {}).forEach(([i,val]) => { const d = c.dates[+i]; if (d && CYCLE.includes(String(val))) a[d] = String(val); });
+    (S.resp[c.id] ||= {})[v.id] = {a, ts:Date.now()};
+    const si = Object.values(a).filter(x => x !== '0').length;
+    out.push(`✅ ${v.name}${nueva ? ' (nueva)' : ''}: ${si} fecha${si===1?'':'s'} · ${c.sala}`);
+    S.active = c.id;
+  }
+  save(); render(); toast(out.join('\n'));
+}
+
+// ---------- vistas ----------
+function render(){
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === S.tab));
+  ({tablero, convocar, vols, ajustes})[S.tab]();
+}
+
+function convPicker(){
+  if (!S.convs.length) return '';
+  const c = conv();
+  return `<select id="pick" style="margin-bottom:12px">${S.convs.slice().reverse().map(x =>
+    `<option value="${esc(x.id)}" ${x.id===c.id?'selected':''}>${esc(x.title)} · ${esc(x.sala)}</option>`).join('')}</select>`;
+}
+
+function tablero(){
+  const c = conv();
+  const pasteBox = `<div class="card paste"><b>📥 Pegar respuesta de WhatsApp</b>
+    <p class="muted" style="margin:4px 0 8px">Mantén presionado el mensaje de la señora → Copiar → pégalo aquí.</p>
+    <textarea id="pasteTxt" placeholder="Pega aquí el mensaje…" style="min-height:70px"></textarea>
+    <div class="row" style="margin-top:8px"><button class="btn p" id="pasteGo">Registrar</button>
+    <button class="btn ghost" id="pasteClip">Pegar del portapapeles</button></div></div>`;
+  if (!c) { main.innerHTML = pasteBox + `<div class="empty card">Aún no hay convocatorias.<br><br><button class="btn p" data-go="convocar">Crear la primera</button></div>`; return bindCommon(); }
+  const people = volsOf(c.sala);
+  const R = S.resp[c.id] || {};
+  const answered = people.filter(v => R[v.id]);
+  const need = +c.need || 0;
+  let huecos = 0;
+  const days = c.dates.map(d => {
+    const slots = [1,2].map(k => {
+      const names = S.vols.filter(v => (R[v.id]?.a[d] || '').includes(String(k))).map(v => v.name);
+      const cls = names.length === 0 ? 'b-bad' : names.length < need ? 'b-warn' : 'b-ok';
+      if (names.length < need) huecos++;
+      return `<div class="slot"><span class="badge ${cls}">${names.length}${need?'/'+need:''}</span>
+        <span class="n">${esc(c.reus[k-1])}</span>
+        <span class="grow">${names.map(n => `<span class="tag">${esc(n)}</span>`).join('') || '<span class="muted">Nadie aún</span>'}</span></div>`;
+    }).join('');
+    const full = [1,2].every(k => S.vols.filter(v => (R[v.id]?.a[d]||'').includes(String(k))).length >= need);
+    return `<div class="card day" style="border-left-color:${full?'var(--ok)':'var(--bad)'}"><div class="t">${esc(fdl(d))}</div>${slots}</div>`;
+  }).join('');
+  const sentMap = S.sent[c.id] || {};
+  const grid = `<div class="tbl"><table><thead><tr><th>Voluntaria</th>${c.dates.map(d => `<th>${esc(fds(d))}</th>`).join('')}<th></th></tr></thead><tbody>
+    ${people.map(v => { const r = R[v.id];
+      return `<tr><td title="${esc(v.name)}">${esc(v.name)}</td>${c.dates.map(d => { const a = r?.a[d] || '';
+        return `<td><button class="cell v${a}" data-cell="${esc(v.id)}|${esc(d)}">${a==='0'?'✕':a==='12'?'1+2':a||'·'}</button></td>`; }).join('')}
+        <td>${r ? '<span class="muted">✓</span>' : v.phone ? `<a class="btn sm ${sentMap[v.id]?'':'wa'}" target="_blank" rel="noopener" href="${esc(wa(v.phone, fill(S.tplRec, vars(c,v))))}">Recordar</a>` : '<span class="muted">sin tel.</span>'}</td></tr>`; }).join('')}
+    </tbody></table></div>
+    <p class="muted">Toca una casilla para marcar a mano: · → 1ª → 2ª → ambas → no puede.</p>`;
+  main.innerHTML = pasteBox + convPicker() + `
+    <div class="stats">
+      <div class="stat"><b>${answered.length}/${people.length}</b><span>respondieron</span></div>
+      <div class="stat"><b style="color:${huecos?'var(--bad)':'var(--ok)'}">${huecos}</b><span>reuniones sin cubrir</span></div>
+      <div class="stat"><b>${need}</b><span>se necesitan por reunión</span></div>
+    </div>
+    <h2>Cobertura · <span class="chip" style="background:var(--${esc(c.sala)})">${esc(c.sala)}</span></h2>${days}
+    <h2>Respuestas</h2>${people.length ? grid : '<div class="card empty">No hay voluntarias en esta sala. Agrégalas en la pestaña Voluntarias.</div>'}`;
+  bindCommon();
+}
+
+function vars(c, v){ return {nombre:(v?.name||'').split(' ')[0], titulo:c.title, sala:c.sala, enlace: v ? personalLink(c,v) : groupLink(c)}; }
+
+let draft = null;
+function convocar(){
+  const c = conv();
+  if (!draft) draft = {title:'', sala:'Maternal', dates:[], reus:['1ª reunión','2ª reunión'], need:2};
+  const now = new Date(); const nextMonth = iso(new Date(now.getFullYear(), now.getMonth() + (now.getDate() > 20 ? 1 : 0), 1)).slice(0,7);
+  let sendBlock = '';
+  if (c) {
+    const sentMap = S.sent[c.id] || {}; const R = S.resp[c.id] || {};
+    const people = volsOf(c.sala);
+    sendBlock = convPicker() + `<div class="card"><b>Enviar “${esc(c.title)}” · ${esc(c.sala)}</b>
+      <p class="muted">${c.dates.map(fds).join(' · ')}</p>
+      <label>Opción A · Un solo mensaje al grupo de WhatsApp</label>
+      <div class="row"><button class="btn wa" data-copy="grupo">Copiar mensaje para el grupo</button>
+      <button class="btn" data-copy="link">Copiar solo el enlace</button>
+      <a class="btn" target="_blank" rel="noopener" href="${esc(groupLink(c))}">Ver cómo lo ven ↗</a></div>
+      <label style="margin-top:16px">Opción B · Enlace personal a cada una</label>
+      ${people.length ? people.map(v => `<div class="vol"><span class="grow">${esc(v.name)}${R[v.id]?' <span class="tag">respondió ✓</span>':''}</span>
+        ${v.phone ? `<a class="btn sm ${sentMap[v.id]?'done':'wa'}" data-sent="${esc(v.id)}" target="_blank" rel="noopener" href="${esc(wa(v.phone, fill(S.tplInv, vars(c,v))))}">${sentMap[v.id]?'Enviado ✓':'Enviar'}</a>` : '<span class="muted">sin teléfono</span>'}</div>`).join('')
+        : '<p class="muted">No hay voluntarias en esta sala todavía.</p>'}
+      <div class="row" style="margin-top:12px"><button class="btn ghost sm" id="delConv">Borrar esta convocatoria</button></div></div>`;
+  }
+  main.innerHTML = sendBlock + `<h2>Nueva convocatoria</h2><div class="card">
+    <div class="grid2"><div><label>Título</label><input id="cTitle" placeholder="Ej. Diciembre" value="${esc(draft.title)}"></div>
+    <div><label>Sala</label><select id="cSala">${SALAS.map(s => `<option ${s===draft.sala?'selected':''}>${s}</option>`).join('')}</select></div></div>
+    <label>Fechas</label>
+    <div class="row"><input type="date" id="cDate" class="grow" style="width:auto"><button class="btn" id="addDate">Agregar</button></div>
+    <div class="row" style="margin-top:6px"><span class="muted">o todos los</span>
+      <select id="cWd" style="width:auto"><option value="0">domingos</option><option value="6">sábados</option><option value="3">miércoles</option><option value="5">viernes</option></select>
+      <span class="muted">de</span><input type="month" id="cMonth" value="${nextMonth}" style="width:auto"><button class="btn" id="addMonth">Agregar</button></div>
+    <div class="dates">${draft.dates.map(d => `<span class="tag">${esc(fds(d))}<button data-rm="${esc(d)}">×</button></span>`).join('') || '<span class="muted">Sin fechas aún</span>'}</div>
+    <div class="grid2"><div><label>Nombre 1ª reunión</label><input id="cR1" value="${esc(draft.reus[0])}" placeholder="1ª reunión · 9:00"></div>
+    <div><label>Nombre 2ª reunión</label><input id="cR2" value="${esc(draft.reus[1])}" placeholder="2ª reunión · 11:30"></div></div>
+    <label>¿Cuántas voluntarias necesitas por reunión?</label><input type="number" id="cNeed" min="0" max="20" value="${esc(draft.need)}" style="width:110px">
+    <div style="margin-top:14px"><button class="btn p" id="saveConv">Crear convocatoria</button></div></div>
+    <details class="card"><summary>Textos de los mensajes</summary>
+      <p class="muted">Puedes usar {nombre}, {titulo}, {sala} y {enlace}.</p>
+      <label>Invitación personal</label><textarea data-tpl="tplInv">${esc(S.tplInv)}</textarea>
+      <label>Recordatorio</label><textarea data-tpl="tplRec">${esc(S.tplRec)}</textarea>
+      <label>Mensaje al grupo</label><textarea data-tpl="tplGrupo">${esc(S.tplGrupo)}</textarea></details>`;
+  const keep = () => { draft.title = $('#cTitle').value; draft.sala = $('#cSala').value; draft.reus = [$('#cR1').value, $('#cR2').value]; draft.need = $('#cNeed').value; };
+  const addD = d => { if (d && !draft.dates.includes(d)) { draft.dates.push(d); draft.dates.sort(); } };
+  $('#addDate').onclick = () => { keep(); addD($('#cDate').value); convocar(); };
+  $('#addMonth').onclick = () => { keep(); const [y,m] = ($('#cMonth').value||'').split('-').map(Number); if (!y) return;
+    const wd = +$('#cWd').value; for (let d = new Date(y, m-1, 1); d.getMonth() === m-1; d.setDate(d.getDate()+1)) if (d.getDay() === wd) addD(iso(d)); convocar(); };
+  main.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { keep(); draft.dates = draft.dates.filter(d => d !== b.dataset.rm); convocar(); });
+  $('#saveConv').onclick = () => { keep();
+    if (!draft.title.trim()) return toast('Ponle un título (ej. Diciembre)');
+    if (!draft.dates.length) return toast('Agrega al menos una fecha');
+    const nc = {id:uid(), title:draft.title.trim(), sala:draft.sala, dates:draft.dates.slice(),
+      reus:draft.reus.map((r,i) => r.trim() || `${i+1}ª reunión`), need:Math.max(0, +draft.need || 0), created:Date.now()};
+    S.convs.push(nc); S.active = nc.id; draft = null; save(); toast('Convocatoria creada. Ahora envíala 👇'); convocar(); window.scrollTo(0,0); };
+  main.querySelectorAll('[data-tpl]').forEach(t => t.oninput = () => { S[t.dataset.tpl] = t.value; save(); });
+  if (c) {
+    main.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => copy(b.dataset.copy === 'grupo' ? fill(S.tplGrupo, vars(c)) : groupLink(c)));
+    main.querySelectorAll('[data-sent]').forEach(a => a.addEventListener('click', () => { (S.sent[c.id] ||= {})[a.dataset.sent] = Date.now(); save(); setTimeout(convocar, 300); }));
+    $('#delConv').onclick = () => { if (!confirm(`¿Borrar “${c.title} · ${c.sala}” y sus respuestas?`)) return;
+      S.convs = S.convs.filter(x => x.id !== c.id); delete S.resp[c.id]; delete S.sent[c.id]; S.active = null; save(); convocar(); };
+  }
+  bindCommon();
+}
+
+let editing = null, filtro = '';
+function vols(){
+  const list = SALAS.map(s => { const vs = volsOf(s).filter(v => !filtro || norm(v.name).includes(norm(filtro)));
+    return `<h2><span class="chip" style="background:var(--${s})">${s}</span> <span class="muted">${volsOf(s).length}</span></h2>
+    <div class="card">${vs.length ? vs.map(v => `<div class="vol"><span class="grow"><b>${esc(v.name)}</b><br><span class="muted">${esc(v.phone || 'sin teléfono')}</span></span>
+      ${v.phone ? `<a class="btn sm wa" target="_blank" rel="noopener" href="https://wa.me/${esc(waNum(v.phone))}">WhatsApp</a>` : ''}
+      <button class="btn sm ghost" data-edit="${esc(v.id)}">Editar</button></div>`).join('') : '<p class="muted">Nadie aquí todavía.</p>'}</div>`; }).join('');
+  const sinSala = S.vols.filter(v => !(v.salas||[]).length);
+  const e = editing ? S.vols.find(v => v.id === editing) : null;
+  main.innerHTML = `
+    <div class="card"><b>${e ? 'Editar voluntaria' : 'Agregar voluntaria'}</b>
+      <div class="grid2"><div><label>Nombre</label><input id="vName" value="${esc(e?.name||'')}"></div>
+      <div><label>Teléfono (10 dígitos)</label><input id="vPhone" type="tel" value="${esc(e?.phone||'')}"></div></div>
+      <label>Salas</label><div class="row">${SALAS.map(s => `<label style="margin:0;color:var(--ink);font-weight:500"><input type="checkbox" data-sala="${s}" style="width:auto" ${(e?.salas||[]).includes(s)?'checked':''}> ${s}</label>`).join('')}</div>
+      <div class="row" style="margin-top:12px"><button class="btn p" id="vSave">${e ? 'Guardar' : 'Agregar'}</button>
+      ${e ? '<button class="btn ghost" id="vCancel">Cancelar</button><button class="btn ghost" id="vDel" style="color:var(--bad)">Eliminar</button>' : ''}</div></div>
+    <details class="card"><summary>Pegar lista completa</summary>
+      <p class="muted">Una por renglón: <i>Nombre, teléfono, sala</i>. La sala puede ser bebés, maternal o kinder (o varias).</p>
+      <textarea id="bulk" placeholder="Mary López, 8112345678, maternal&#10;Ana Garza, 8187654321, bebés kinder"></textarea>
+      <button class="btn p" id="bulkGo" style="margin-top:8px">Importar</button></details>
+    <details class="card"><summary>💬 Mensaje rápido a varias</summary>
+      <p class="muted">Escribe el mensaje y toca “Enviar” en cada una. Usa {nombre} para personalizar.</p>
+      <select id="qSala"><option value="">Todas</option>${SALAS.map(s => `<option>${s}</option>`).join('')}</select>
+      <textarea id="qTxt" style="margin-top:8px" placeholder="Hola {nombre}, mañana nos vemos a las 8:30 🌸">${esc(S.quick)}</textarea>
+      <div id="qList" style="margin-top:8px"></div></details>
+    <input id="vSearch" placeholder="Buscar voluntaria…" value="${esc(filtro)}">
+    ${list}
+    ${sinSala.length ? `<h2>Sin sala</h2><div class="card">${sinSala.map(v => `<div class="vol"><span class="grow">${esc(v.name)}</span><button class="btn sm ghost" data-edit="${esc(v.id)}">Editar</button></div>`).join('')}</div>` : ''}`;
+  $('#vSave').onclick = () => { const name = $('#vName').value.trim(); if (!name) return toast('Escribe el nombre');
+    const salas = [...main.querySelectorAll('[data-sala]:checked')].map(x => x.dataset.sala);
+    if (e) Object.assign(e, {name, phone:$('#vPhone').value.trim(), salas});
+    else S.vols.push({id:uid(), name, phone:$('#vPhone').value.trim(), salas});
+    editing = null; save(); toast(e ? 'Guardado' : 'Agregada ✓'); vols(); };
+  if (e) { $('#vCancel').onclick = () => { editing = null; vols(); };
+    $('#vDel').onclick = () => { if (!confirm(`¿Eliminar a ${e.name}?`)) return; S.vols = S.vols.filter(v => v.id !== e.id);
+      Object.values(S.resp).forEach(r => delete r[e.id]); editing = null; save(); vols(); }; }
+  main.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => { editing = b.dataset.edit; vols(); window.scrollTo(0,0); });
+  $('#vSearch').oninput = ev => { filtro = ev.target.value; const pos = ev.target.selectionStart; vols(); const i = $('#vSearch'); i.focus(); i.setSelectionRange(pos,pos); };
+  $('#bulkGo').onclick = () => { let n = 0;
+    $('#bulk').value.split('\n').map(l => l.trim()).filter(Boolean).forEach(l => {
+      const parts = l.split(/[,;\t]/).map(x => x.trim()); const name = parts[0]; if (!name) return;
+      const phone = (parts.find((p,i) => i > 0 && /\d{7,}/.test(p.replace(/\D/g,''))) || '');
+      const rest = norm(parts.slice(1).join(' '));
+      const salas = SALAS.filter(s => rest.includes(norm(s).slice(0,4)));
+      const ex = S.vols.find(v => norm(v.name) === norm(name));
+      if (ex) { if (phone) ex.phone = phone; salas.forEach(s => ex.salas.includes(s) || ex.salas.push(s)); }
+      else S.vols.push({id:uid(), name, phone, salas});
+      n++; });
+    save(); toast(`${n} voluntaria${n===1?'':'s'} importada${n===1?'':'s'}`); vols(); };
+  const qRender = () => { const sala = $('#qSala').value; const txt = $('#qTxt').value;
+    const vs = (sala ? volsOf(sala) : S.vols.slice().sort((a,b) => a.name.localeCompare(b.name,'es'))).filter(v => v.phone);
+    $('#qList').innerHTML = !txt.trim() ? '' : vs.map(v => `<div class="vol"><span class="grow">${esc(v.name)}</span>
+      <a class="btn sm wa" target="_blank" rel="noopener" href="${esc(wa(v.phone, fill(txt, {nombre:v.name.split(' ')[0]})))}" data-q>Enviar</a></div>`).join('') || '<p class="muted">Nadie con teléfono.</p>';
+    $('#qList').querySelectorAll('[data-q]').forEach(a => a.addEventListener('click', () => { a.classList.remove('wa'); a.classList.add('done'); a.textContent = 'Enviado ✓'; })); };
+  $('#qSala').onchange = qRender; $('#qTxt').oninput = () => { S.quick = $('#qTxt').value; save(); qRender(); }; qRender();
+  bindCommon();
+}
+
+function ajustes(){
+  main.innerHTML = `<div class="card"><b>Tu WhatsApp</b>
+      <p class="muted">A este número llegan las respuestas de las señoras.</p>
+      <input id="aPhone" type="tel" placeholder="81 1234 5678" value="${esc(S.phone)}"></div>
+    <div class="card"><b>Dirección de la página de las señoras</b>
+      <p class="muted">Déjalo vacío si esta página y la de las señoras están en el mismo sitio.</p>
+      <input id="aBase" placeholder="${esc(new URL('index.html', location.href).href.split('#')[0])}" value="${esc(S.base)}"></div>
+    <div class="card"><b>Respaldo</b>
+      <p class="muted">Todo se guarda solo en este teléfono. Descarga un respaldo de vez en cuando o para pasarlo a otro aparato.</p>
+      <div class="row"><button class="btn" id="exp">Descargar respaldo</button>
+      <label class="btn" style="margin:0;color:var(--ink)">Cargar respaldo<input type="file" id="imp" accept=".json,application/json" hidden></label></div></div>
+    <div class="card"><b>Resumen</b><p class="muted">${S.vols.length} voluntarias · ${S.convs.length} convocatorias</p>
+      <button class="btn ghost" id="wipe" style="color:var(--bad)">Borrar todo</button></div>`;
+  $('#aPhone').oninput = e => { S.phone = e.target.value.trim(); save(); };
+  $('#aBase').oninput = e => { S.base = e.target.value.trim(); save(); };
+  $('#exp').onclick = () => { const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 2)], {type:'application/json'}));
+    a.download = `voluntarias-respaldo-${iso(new Date())}.json`; a.click(); };
+  $('#imp').onchange = async e => { const f = e.target.files[0]; if (!f) return;
+    try { const d = JSON.parse(await f.text()); if (!Array.isArray(d.vols)) throw 0;
+      if (!confirm('¿Reemplazar todo lo de este teléfono con el respaldo?')) return;
+      S = Object.assign(def(), d); save(); toast('Respaldo cargado ✓'); render(); } catch(err) { toast('Ese archivo no es un respaldo válido'); } };
+  $('#wipe').onclick = () => { if (!confirm('¿Borrar TODAS las voluntarias, convocatorias y respuestas?')) return; S = def(); save(); render(); };
+}
+
+function bindCommon(){
+  const p = $('#pick'); if (p) p.onchange = () => { S.active = p.value; save(); render(); };
+  main.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { S.tab = b.dataset.go; save(); render(); });
+  const go = $('#pasteGo'); if (go) go.onclick = () => ingest($('#pasteTxt').value);
+  const clip = $('#pasteClip'); if (clip) clip.onclick = async () => { try { ingest(await navigator.clipboard.readText()); } catch(e) { toast('Pega con el dedo en el cuadro (mantén presionado → Pegar)'); } };
+  const pt = $('#pasteTxt'); if (pt) pt.addEventListener('paste', () => setTimeout(() => /R:[A-Za-z0-9_-]{8,}/.test(pt.value) && ingest(pt.value), 50));
+  main.querySelectorAll('[data-cell]').forEach(b => b.onclick = () => {
+    const c = conv(); const [vid, d] = b.dataset.cell.split('|');
+    const r = ((S.resp[c.id] ||= {})[vid] ||= {a:{}, ts:Date.now()});
+    const next = CYCLE[(CYCLE.indexOf(r.a[d] || '') + 1) % CYCLE.length];
+    if (next) r.a[d] = next; else delete r.a[d];
+    if (!Object.keys(r.a).length) delete S.resp[c.id][vid];
+    save(); const y = window.scrollY; tablero(); window.scrollTo(0, y); });
+}
+
+$('#nav').onclick = e => { const t = e.target.closest('button'); if (!t) return; S.tab = t.dataset.tab; save(); render(); window.scrollTo(0,0); };
+if (!S.phone && !S.vols.length) S.tab = 'ajustes';
+render();
+if (!S.phone) setTimeout(() => toast('Primero escribe tu número de WhatsApp 👇'), 300);
+})();
+</script>
+</body>
+</html>

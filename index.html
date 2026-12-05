@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Mis fechas de voluntariado</title>
+<style>
+  :root{
+    --bg:#faf6f0; --card:#fff; --ink:#2b2a33; --soft:#6f6a78; --line:#e8e1d6;
+    --brand:#2f6f73; --ok:#25a55f; --no:#b9475a;
+    --Bebés:#d9718f; --Maternal:#d8952a; --Kinder:#3f9a6e;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:18px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    -webkit-text-size-adjust:100%}
+  main{max-width:520px;margin:0 auto;padding:22px 16px 140px}
+  h1{font-size:26px;line-height:1.2;margin:6px 0 4px}
+  .sub{color:var(--soft);margin:0 0 18px}
+  .chip{display:inline-block;padding:3px 12px;border-radius:999px;color:#fff;font-size:14px;font-weight:600}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:0 0 12px;
+    box-shadow:0 1px 2px rgba(0,0,0,.03)}
+  .date{font-weight:700;font-size:19px;margin:0 0 10px}
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .opt{appearance:none;border:2px solid var(--line);background:#fff;border-radius:14px;padding:12px 8px;
+    font:inherit;font-size:16px;font-weight:600;color:var(--ink);cursor:pointer;min-height:54px}
+  .opt.on{border-color:var(--ok);background:#e9f7ef;color:#17663b}
+  .opt.on::before{content:"✓ "}
+  .opt.no{grid-column:1/-1;min-height:44px;font-weight:500;color:var(--soft)}
+  .opt.no.on{border-color:var(--no);background:#fbecef;color:var(--no)}
+  .opt.no.on::before{content:""}
+  .tip{background:#fff7e6;border:1px solid #f1dfb7;border-radius:14px;padding:10px 14px;font-size:16px;margin:0 0 16px}
+  .bar{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));
+    background:var(--bg);border-top:1px solid var(--line);box-shadow:0 -6px 16px rgba(0,0,0,.05)}
+  .send{display:block;max-width:520px;margin:0 auto;text-align:center;text-decoration:none;
+    background:var(--ok);color:#fff;font-weight:700;font-size:19px;padding:17px;border-radius:16px;
+    box-shadow:0 6px 18px rgba(37,165,95,.35)}
+  .send.off{background:#b9c2bc;box-shadow:none;pointer-events:none}
+  .count{text-align:center;color:var(--soft);font-size:14px;margin:0 0 6px}
+  .who{display:grid;gap:8px}
+  .who button{appearance:none;font:inherit;text-align:left;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:#fff;cursor:pointer}
+  input[type=text]{width:100%;font:inherit;padding:13px 14px;border-radius:14px;border:1px solid var(--line);background:#fff}
+  .link{background:none;border:0;color:var(--brand);font:inherit;font-size:15px;text-decoration:underline;padding:0;cursor:pointer}
+  .thanks{text-align:center;padding:30px 10px}
+  .thanks .big{font-size:56px}
+  .muted{color:var(--soft);font-size:15px}
+  .past{opacity:.45}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div class="bar" id="bar" hidden>
+  <p class="count" id="count"></p>
+  <a class="send off" id="send" href="#" target="_blank" rel="noopener">Enviar a Paola por WhatsApp</a>
+</div>
+<script>
+(function(){
+  const $ = s => document.querySelector(s);
+  const app = $('#app');
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function b64d(s){ s = s.replace(/-/g,'+').replace(/_/g,'/'); while (s.length % 4) s += '=';
+    const bin = atob(s); return JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0)))); }
+  function b64e(o){ const b = new TextEncoder().encode(JSON.stringify(o)); let bin=''; b.forEach(x => bin += String.fromCharCode(x));
+    return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
+  const pd = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+  const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+  const fd = s => cap(pd(s).toLocaleDateString('es-MX', {weekday:'long', day:'numeric', month:'long'}));
+  const fds = s => pd(s).toLocaleDateString('es-MX', {weekday:'short', day:'numeric', month:'short'});
+  function waLink(phone, text){ let d = String(phone||'').replace(/\D/g,''); if (d.length === 10) d = '52' + d;
+    return 'https://wa.me/' + d + '?text=' + encodeURIComponent(text); }
+
+  let P = null;
+  try { P = b64d(location.hash.slice(1)); } catch(e) {}
+  if (!P || !P.c || !Array.isArray(P.f)) {
+    app.innerHTML = '<div class="thanks"><div class="big">🔗</div><h1>Enlace incompleto</h1><p class="muted">Pídele a Paola que te reenvíe el enlace de tus fechas.</p></div>';
+    return;
+  }
+  const R = P.r && P.r.length ? P.r : ['1ª reunión','2ª reunión'];
+  const SK = 'vk_r_' + P.c;
+  let me = P.v ? {id:P.v, name:P.n || ''} : null;
+  let ans = {};
+  let sent = false;
+  try { const sv = JSON.parse(localStorage.getItem(SK) || 'null');
+    if (sv) { ans = sv.ans || {}; if (!me && sv.me) me = sv.me; } } catch(e) {}
+  const persist = () => { try { localStorage.setItem(SK, JSON.stringify({ans, me})); } catch(e) {} };
+  const today = new Date(); today.setHours(0,0,0,0);
+  const color = `var(--${P.s}, var(--brand))`;
+
+  function header(){
+    return `<span class="chip" style="background:${color}">${esc(P.s || 'Voluntariado')}</span>
+      <h1>${me && me.name ? 'Hola ' + esc(me.name.split(' ')[0]) + ' 🌸' : 'Hola 🌸'}</h1>
+      <p class="sub">Fechas de <b>${esc(P.t || 'voluntariado')}</b></p>`;
+  }
+
+  function renderWho(){
+    $('#bar').hidden = true;
+    const list = (P.l || []).map(([id,name]) =>
+      `<button data-id="${esc(id)}" data-name="${esc(name)}">${esc(name)}</button>`).join('');
+    app.innerHTML = header() + `
+      <div class="card"><p class="date">¿Quién eres?</p>
+      <div class="who">${list}</div>
+      <p class="muted" style="margin:14px 0 6px">${list ? '¿No estás en la lista? Escribe tu nombre:' : 'Escribe tu nombre:'}</p>
+      <input type="text" id="other" placeholder="Nombre y apellido" autocomplete="name">
+      <div style="margin-top:10px"><button class="opt" id="otherOk" style="width:100%">Continuar</button></div></div>`;
+    app.querySelectorAll('.who button').forEach(b => b.onclick = () => { me = {id:b.dataset.id, name:b.dataset.name}; persist(); render(); });
+    $('#otherOk').onclick = () => { const n = $('#other').value.trim(); if (n.length < 2) { $('#other').focus(); return; }
+      me = {id:'', name:n}; persist(); render(); };
+  }
+
+  function message(){
+    const lines = [];
+    P.f.forEach((d,i) => { const a = ans[i]; if (!a) return;
+      let t = a === '0' ? 'no puedo' : a === '12' ? `${R[0]} y ${R[1]}` : R[+a - 1];
+      lines.push(`• ${fds(d)}: ${t}`); });
+    const code = b64e({c:P.c, v:me.id || '', n:me.name, a:ans});
+    return `✅ Mis fechas — ${P.t || ''} (${P.s || ''})\n👤 ${me.name}\n\n${lines.join('\n')}\n\nR:${code}`;
+  }
+
+  function updateBar(){
+    const n = Object.keys(ans).length;
+    const total = P.f.filter(d => pd(d) >= today).length;
+    $('#count').textContent = n ? `Marcaste ${n} de ${total} fechas` : 'Marca al menos una fecha';
+    const s = $('#send');
+    if (n) { s.classList.remove('off'); s.href = waLink(P.p, message()); }
+    else { s.classList.add('off'); s.href = '#'; }
+  }
+
+  function render(){
+    if (sent) return renderThanks();
+    if (!me) return renderWho();
+    const cards = P.f.map((d,i) => {
+      if (pd(d) < today) return '';
+      const a = ans[i] || '';
+      return `<div class="card"><p class="date">${esc(fd(d))}</p><div class="opts">
+        <button class="opt ${a.includes('1')?'on':''}" data-i="${i}" data-k="1">${esc(R[0])}</button>
+        <button class="opt ${a.includes('2')?'on':''}" data-i="${i}" data-k="2">${esc(R[1])}</button>
+        <button class="opt no ${a==='0'?'on':''}" data-i="${i}" data-k="0">No puedo esta fecha</button>
+      </div></div>`;
+    }).join('');
+    app.innerHTML = header() +
+      `<div class="tip">Toca la reunión en la que puedes ayudar. Si puedes en las dos, márcalas ambas. Al final toca <b>Enviar a Paola</b>.</div>` +
+      (cards || '<p class="muted">Estas fechas ya pasaron. ¡Gracias!</p>') +
+      (P.l ? `<p class="muted" style="text-align:center">¿No eres ${esc(me.name)}? <button class="link" id="chg">Cambiar nombre</button></p>` : '');
+    app.querySelectorAll('.opt[data-i]').forEach(b => b.onclick = () => {
+      const i = b.dataset.i, k = b.dataset.k; let a = ans[i] || '';
+      if (k === '0') a = a === '0' ? '' : '0';
+      else { if (a === '0') a = ''; a = a.includes(k) ? a.replace(k,'') : a + k; a = a.split('').sort().join(''); }
+      if (a) ans[i] = a; else delete ans[i];
+      persist(); render();
+    });
+    const chg = $('#chg'); if (chg) chg.onclick = () => { me = null; persist(); render(); };
+    $('#bar').hidden = !cards;
+    updateBar();
+  }
+
+  function renderThanks(){
+    $('#bar').hidden = true;
+    app.innerHTML = header() + `<div class="thanks"><div class="big">💛</div><h1>¡Gracias!</h1>
+      <p class="muted">Si WhatsApp se abrió, solo falta tocar <b>enviar</b> ahí.<br>Si cambias de opinión, vuelve a abrir este enlace.</p>
+      <p><button class="link" id="back">Volver a mis fechas</button></p></div>`;
+    $('#back').onclick = () => { sent = false; render(); };
+  }
+
+  $('#send').addEventListener('click', () => { if (Object.keys(ans).length) setTimeout(() => { sent = true; render(); }, 400); });
+  render();
+})();
+</script>
+</body>
+</html>
