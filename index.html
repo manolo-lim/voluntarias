@@ -102,14 +102,17 @@
     app.innerHTML = header() + `
       <div class="card"><p class="date">¿Quién eres?</p>
       <div class="who">${list}</div>
-      <p class="muted" style="margin:14px 0 6px">${list ? '¿No estás en la lista? Escribe tu nombre y apellido:' : 'Escribe tu nombre y apellido:'}</p>
+      <p class="muted" style="margin:14px 0 6px">${list ? '¿No estás en la lista? Escribe tu nombre, apellido y celular:' : 'Escribe tu nombre, apellido y celular:'}</p>
       <input type="text" id="other" placeholder="Nombre y apellido" autocomplete="name" autocapitalize="words">
+      <input type="tel" id="otherTel" placeholder="Tu celular (10 dígitos)" autocomplete="tel" style="margin-top:8px">
       <p id="otherErr" hidden style="color:#b9475a;font-size:15px;margin:6px 0 0">Escribe tu nombre <b>y tu apellido</b>, por favor.</p>
       <div style="margin-top:10px"><button class="opt" id="otherOk" style="width:100%">Continuar</button></div></div>`;
     app.querySelectorAll('.who button').forEach(b => b.onclick = () => { me = {id:b.dataset.id, name:b.dataset.name}; persist(); render(); });
     $('#otherOk').onclick = () => { const n = $('#other').value.trim().replace(/\s+/g,' ');
-      if (n.length < 2 || !n.includes(' ')) { $('#otherErr').hidden = false; $('#other').focus(); return; }
-      me = {id:'', name:n}; persist(); render(); };
+      if (n.length < 2 || !n.includes(' ')) { $('#otherErr').hidden = false; $('#otherErr').innerHTML = 'Escribe tu nombre <b>y tu apellido</b>, por favor.'; $('#other').focus(); return; }
+      const tel = $('#otherTel').value.replace(/\D/g,'');
+      if (tel.length < 10) { $('#otherErr').hidden = false; $('#otherErr').innerHTML = 'Escribe también tu <b>celular</b> (10 dígitos) para que Paola te tenga.'; $('#otherTel').focus(); return; }
+      me = {id:'', name:n, tel}; persist(); render(); };
   }
 
   function message(){
@@ -118,7 +121,7 @@
       let t = a === '0' ? 'no puedo' : a === '12' ? `${R[0]} y ${R[1]}` : R[+a - 1];
       lines.push(`• ${fds(d)}: ${t}`); });
     const a = {}; Object.entries(ans).forEach(([i,v]) => { if (P.f[i]) a[P.f[i]] = v; });
-    const code = b64e({c:P.c, v:me.id || '', n:me.name, a});
+    const code = b64e(Object.assign({c:P.c, v:me.id || '', n:me.name, a}, me.tel ? {t:me.tel} : {}));
     return `✅ Mis fechas — ${P.t || ''} (${P.s || ''})\n👤 ${me.name}\n\n${lines.join('\n')}\n\nR:${code}`;
   }
 

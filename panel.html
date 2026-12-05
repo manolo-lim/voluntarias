@@ -22,7 +22,7 @@
   }
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
-  header{position:sticky;top:0;z-index:5;background:var(--brand);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 0}
+  header{position:relative;z-index:5;background:var(--brand);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 0}
   header h1{margin:0;font-size:19px}
   header .s{opacity:.8;font-size:13px}
   nav{display:flex;gap:4px;margin-top:10px;overflow-x:auto}
@@ -166,11 +166,12 @@ function parseReplies(text){
     const a = {};
     Object.entries(o.a || {}).forEach(([k,val]) => { const d = isoRe.test(k) ? k : c.dates[+k];
       if (d && c.dates.includes(d) && CYCLE.includes(String(val))) a[d] = String(val); });
-    return {c, v, name:(v ? v.name : (o.n || 'Sin nombre').slice(0,60)), a};
+    const tel = String(o.t || '').replace(/[^\d+]/g,'').slice(0,15);
+    return {c, v, name:(v ? v.name : (o.n || 'Sin nombre').slice(0,60)), a, tel};
   });
 }
 const summary = r => r.err ? '⚠️ ' + r.err :
-  `${r.name}${r.v ? '' : ' (nueva)'} · ${r.c.title} ${r.c.sala}\n` +
+  `${r.name}${r.v ? '' : ' 🆕 se da de alta' + (r.tel ? ' · ' + r.tel : '')} · ${r.c.title} ${r.c.sala}\n` +
   (Object.keys(r.a).sort().map(d => `   ${fds(d)}: ${ansLabel(r.c, r.a[d])}`).join('\n') || '   (sin fechas marcadas)');
 let lastResult = '';
 function commitReplies(list){
@@ -178,7 +179,8 @@ function commitReplies(list){
   list.forEach(r => {
     if (r.err) { out.push('⚠️ ' + r.err); return; }
     let v = r.v;
-    if (!v) { v = {id:uid(), name:r.name, phone:'', salas:[r.c.sala]}; S.vols.push(v); }
+    if (!v) { const parts = r.name.split(' '); v = {id:uid(), name:r.name, first:parts[0], last:parts.slice(1).join(' '), phone:r.tel || '', salas:[r.c.sala]}; S.vols.push(v); }
+    else if (!v.phone && r.tel) v.phone = r.tel;
     if (!(v.salas||[]).includes(r.c.sala)) (v.salas ||= []).push(r.c.sala);
     const old = (S.resp[r.c.id] ||= {})[v.id];
     S.resp[r.c.id][v.id] = {a:r.a, ts:Date.now(), rc:old?.rc || {}};
@@ -260,7 +262,7 @@ const lastOf = v => v.last ?? (v.name||'').split(' ').slice(1).join(' ');
 function vars(c, v){ return {nombre:v ? firstOf(v) : '', titulo:c.title, sala:c.sala, area:c.sala, enlace: v ? personalLink(c,v) : groupLink(c)}; }
 
 // ---------- convocar ----------
-let draft = null, draftFor = null, grpTxt = null;
+let draft = null, draftFor = null, grpTxt = null, editMode = false;
 const WD = [['0','domingos'],['6','sábados'],['5','viernes'],['3','miércoles']];
 function newDraft(){ return {title:'', sala:'Maternal', dates:[], reus:['1ª reunión','2ª reunión'], need:10, wd:'0'}; }
 function convocar(){
@@ -268,7 +270,7 @@ function convocar(){
   if (sel !== 'new' && !S.convs.find(x => x.id === sel)) sel = S.convs.length ? conv().id : 'new';
   const c = sel === 'new' ? null : S.convs.find(x => x.id === sel);
   if (c) S.active = c.id;
-  if (draftFor !== sel) { draft = c ? {title:c.title, sala:c.sala, dates:c.dates.slice(), reus:c.reus.slice(), need:c.need, wd:'0'} : newDraft(); draftFor = sel; grpTxt = null; }
+  if (draftFor !== sel) { editMode = false; draft = c ? {title:c.title, sala:c.sala, dates:c.dates.slice(), reus:c.reus.slice(), need:c.need, wd:'0'} : newDraft(); draftFor = sel; grpTxt = null; }
   const now = new Date(); const defMonth = iso(new Date(now.getFullYear(), now.getMonth() + (now.getDate() > 20 ? 1 : 0), 1)).slice(0,7);
   const picker = `<select id="cpick" class="bigsel">
     <option value="new" ${sel==='new'?'selected':''}>➕ Nueva convocatoria</option>
@@ -296,22 +298,25 @@ function convocar(){
   let body = '';
   if (!c) {
     body = `<div class="card"><b>Nueva convocatoria</b>${form}</div>`;
+  } else if (editMode) {
+    body = `<div class="card"><div class="row"><b class="grow">✏️ Editar “${esc(c.title)}”</b><button class="btn sm ghost" id="cancelEdit">Cancelar</button></div>${form}</div>`;
   } else {
     const sentMap = S.sent[c.id] || {}; const R = S.resp[c.id] || {};
     const people = volsOf(c.sala);
     if (grpTxt === null) grpTxt = fill(S.tplGrupo, vars(c));
-    body = `<div class="card"><b>Enviar “${esc(c.title)}” · ${esc(c.sala)}</b>
+    body = `<div class="card"><div class="row"><b class="grow">Enviar “${esc(c.title)}” · ${esc(c.sala)}</b><button class="btn sm" id="openEdit">✏️ Editar</button></div>
       <p class="muted">${c.dates.map(fds).join(' · ')}</p>
-      <label>Opción A · Un mensaje al grupo de WhatsApp (ya va armado, puedes cambiarlo)</label>
+      <label>📣 Mensaje para el grupo de WhatsApp (ya va armado, puedes cambiarlo)</label>
       <textarea id="grpTxt" style="min-height:120px">${esc(grpTxt)}</textarea>
       <div class="row" style="margin-top:8px"><a class="btn wa" id="grpWa" target="_blank" rel="noopener" href="${esc(wa('', grpTxt))}">Abrir WhatsApp y elegir el grupo</a>
       <button class="btn" id="grpCopy">Copiar</button>
       <a class="btn ghost" target="_blank" rel="noopener" href="${esc(groupLink(c))}">Ver cómo lo ven ↗</a></div>
-      <label style="margin-top:18px">Opción B · Enlace personal a cada una</label>
+      <p class="muted" style="margin:10px 0 0">Cada señora abre el enlace, elige su nombre (o lo escribe con su celular si no está) y te contesta. Las que no tengas se dan de alta solas al pegar su respuesta.</p>
+      </div>
+      <details class="card"><summary>💌 Enviar uno por uno (opcional)</summary>
       ${people.length ? people.map(v => `<div class="vol"><span class="grow">${esc(v.name)}${R[v.id]?' <span class="tag">respondió ✓</span>':''}</span>
         ${v.phone ? `<a class="btn sm ${sentMap[v.id]?'done':'wa'}" data-sent="${esc(v.id)}" target="_blank" rel="noopener" href="${esc(wa(v.phone, fill(S.tplInv, vars(c,v))))}">${sentMap[v.id]?'Enviado ✓':'Enviar'}</a>` : '<span class="muted">sin teléfono</span>'}</div>`).join('')
-        : '<p class="muted">No hay voluntarias en esta área todavía.</p>'}</div>
-      <details class="card"><summary>✏️ Editar convocatoria</summary>${form}</details>`;
+        : '<p class="muted">Aún no tienes voluntarias dadas de alta en esta área. No pasa nada: manda el mensaje al grupo y se irán dando de alta solas.</p>'}</details>`;
   }
   main.innerHTML = picker + body + `
     <details class="card"><summary>Textos de los mensajes</summary>
@@ -323,8 +328,9 @@ function convocar(){
   $('#cpick').onchange = e => { S.convSel = e.target.value; save(); convocar(); };
   const keep = () => { draft.title = $('#cTitle').value; draft.sala = $('#cSala').value; draft.reus = [$('#cR1').value, $('#cR2').value];
     draft.need = $('#cNeed').value; draft.wd = $('#cWd').value; draft.month = $('#cMonth').value; };
-  const redraw = () => { const open = !!main.querySelector('details[open] #cTitle'); convocar(); if (open) { const d = $('#cTitle').closest('details'); if (d) d.open = true; } };
+  const redraw = () => { const y = window.scrollY; convocar(); window.scrollTo(0, y); };
   const addD = d => { if (d && !draft.dates.includes(d)) { draft.dates.push(d); draft.dates.sort(); } };
+  if ($('#cTitle')) {
   $('#addDate').onclick = () => { keep(); addD($('#cDate').value); redraw(); };
   $('#addMonth').onclick = () => { keep(); const [y,m] = (draft.month||'').split('-').map(Number); if (!y) return;
     const wd = +draft.wd; let n = 0;
@@ -337,14 +343,19 @@ function convocar(){
     if (!draft.dates.length) return toast('Agrega al menos una fecha');
     const data = {title:draft.title.trim(), sala:draft.sala, dates:draft.dates.slice(),
       reus:draft.reus.map((r,i) => r.trim() || `${i+1}ª reunión`), need:Math.max(0, +draft.need || 0)};
-    if (c) { Object.assign(c, data); draftFor = null; save(); toast('Cambios guardados ✓'); }
+    if (c) { Object.assign(c, data); draftFor = null; editMode = false; save(); toast('Cambios guardados ✓'); }
     else { const nc = {id:uid(), ...data, created:Date.now()}; S.convs.push(nc); S.active = S.convSel = nc.id; draftFor = null; save(); toast('Convocatoria creada. Ahora envíala 👇'); }
     convocar(); window.scrollTo(0,0); };
+  }
   main.querySelectorAll('[data-tpl]').forEach(t => t.oninput = () => { S[t.dataset.tpl] = t.value; if (t.dataset.tpl === 'tplGrupo') grpTxt = null; save(); });
-  if (c) {
+  const oe = $('#openEdit'); if (oe) oe.onclick = () => { editMode = true; convocar(); window.scrollTo(0,0); };
+  const ce = $('#cancelEdit'); if (ce) ce.onclick = () => { editMode = false; draftFor = null; convocar(); window.scrollTo(0,0); };
+  if (c && !editMode) {
     $('#grpTxt').oninput = e => { grpTxt = e.target.value; $('#grpWa').href = wa('', grpTxt); };
     $('#grpCopy').onclick = () => copy(grpTxt);
-    main.querySelectorAll('[data-sent]').forEach(a => a.addEventListener('click', () => { (S.sent[c.id] ||= {})[a.dataset.sent] = Date.now(); save(); setTimeout(convocar, 300); }));
+    main.querySelectorAll('[data-sent]').forEach(a => a.addEventListener('click', () => { (S.sent[c.id] ||= {})[a.dataset.sent] = Date.now(); save(); setTimeout(() => { const y = window.scrollY; convocar(); window.scrollTo(0, y); }, 300); }));
+  }
+  if (c && editMode) {
     $('#delConv').onclick = () => { if (!confirm(`¿Borrar “${c.title} · ${c.sala}” y sus respuestas?`)) return;
       S.convs = S.convs.filter(x => x.id !== c.id); delete S.resp[c.id]; delete S.sent[c.id]; S.active = null; S.convSel = 'new'; draftFor = null; save(); convocar(); };
   }
