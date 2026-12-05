@@ -71,6 +71,23 @@
   .dates .tag button{border:0;background:none;color:var(--bad);font-weight:800;cursor:pointer;padding:0 0 0 4px}
   .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#26252c;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:9;max-width:90vw;white-space:pre-line;box-shadow:0 8px 24px rgba(0,0,0,.25)}
   .paste{border:2px dashed #bcd6d6;background:var(--brand2)}
+  .steps{margin:6px 0 10px;padding-left:22px;font-size:14px;color:var(--soft)}
+  .steps li{margin:2px 0}
+  .btn.big{width:100%;justify-content:center;font-size:17px;padding:14px;margin-top:10px}
+  .btn:disabled{opacity:.45;cursor:default}
+  .btn.pulse{animation:pulse 1.4s ease-in-out infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(37,165,95,.5)}50%{box-shadow:0 0 0 8px rgba(37,165,95,0)}}
+  .prev{margin-top:10px;background:#fff;border:1px solid #cfe9d8;border-radius:12px;padding:10px 12px;font-size:14px}
+  .prev.bad{border-color:#f1c9d1;color:var(--bad)}
+  .prev pre,.result pre{margin:6px 0 0;font:inherit;white-space:pre-wrap}
+  .result{margin-top:10px;background:#e9f7ef;border:1px solid #bfe3cc;color:#17663b;border-radius:12px;padding:10px 12px;font-size:14px}
+  .tag.rc{border:1px solid transparent;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
+  .tag.rc.on{background:#e9f7ef;border-color:#9fd6b4;color:#17663b;font-weight:700}
+  .step{display:flex;align-items:center;justify-content:center;gap:8px}
+  .step button{appearance:none;border:1px solid var(--line);background:#fff;border-radius:50%;width:30px;height:30px;font-size:18px;font-weight:700;color:var(--brand);cursor:pointer;line-height:1}
+  .bigsel{font-size:17px;font-weight:600;padding:12px;margin-bottom:12px;border:2px solid var(--brand);color:var(--brand)}
+  .sundays{background:var(--brand2);border:1px solid #cfe1e1;border-radius:14px;padding:12px}
+  .sundays .row span{font-weight:600}
   .empty{text-align:center;padding:26px 10px;color:var(--soft)}
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   @media (max-width:560px){.grid2{grid-template-columns:1fr}}
@@ -131,33 +148,45 @@ const personalLink = (c,v) => baseUrl() + '#' + b64e({...payload(c), v:v.id, n:v
 const groupLink = c => baseUrl() + '#' + b64e({...payload(c), l:volsOf(c.sala).map(v => [v.id, v.name])});
 const ansLabel = (c, a) => a === '0' ? 'no puede' : a === '12' ? 'ambas' : a ? c.reus[+a-1] : '';
 
-function toast(msg){ const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+function toast(msg){ document.querySelectorAll('.toast').forEach(x => x.remove()); const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
   document.body.appendChild(t); setTimeout(() => t.remove(), 3200); }
 async function copy(text){ try { await navigator.clipboard.writeText(text); }
   catch(e){ const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
   toast('Copiado ✓'); }
 
 // ---------- respuestas pegadas ----------
-function ingest(text){
+const isoRe = /^\d{4}-\d\d-\d\d$/;
+function parseReplies(text){
   const found = [...String(text).matchAll(/R:([A-Za-z0-9_-]{8,})/g)];
-  if (!found.length) { toast('No encontré el código "R:…" en el mensaje.\nMárcalo a mano en la tabla.'); return; }
-  const out = [];
-  for (const m of found) {
-    let o; try { o = b64d(m[1]); } catch(e) { out.push('⚠️ Un código no se pudo leer'); continue; }
+  return found.map(m => {
+    let o; try { o = b64d(m[1]); } catch(e) { return {err:'Un código no se pudo leer'}; }
     const c = S.convs.find(x => x.id === o.c);
-    if (!c) { out.push(`⚠️ ${o.n || 'Respuesta'}: convocatoria que no está en este panel`); continue; }
-    let v = S.vols.find(x => o.v && x.id === o.v) || S.vols.find(x => norm(x.name) === norm(o.n));
-    let nueva = false;
-    if (!v) { v = {id:uid(), name:(o.n||'Sin nombre').slice(0,60), phone:'', salas:[c.sala]}; S.vols.push(v); nueva = true; }
-    if (!(v.salas||[]).includes(c.sala)) (v.salas ||= []).push(c.sala);
+    if (!c) return {err:`${o.n || 'Respuesta'}: es de una convocatoria que ya no está en el panel`};
+    const v = S.vols.find(x => o.v && x.id === o.v) || S.vols.find(x => norm(x.name) === norm(o.n));
     const a = {};
-    Object.entries(o.a || {}).forEach(([i,val]) => { const d = c.dates[+i]; if (d && CYCLE.includes(String(val))) a[d] = String(val); });
-    (S.resp[c.id] ||= {})[v.id] = {a, ts:Date.now()};
-    const si = Object.values(a).filter(x => x !== '0').length;
-    out.push(`✅ ${v.name}${nueva ? ' (nueva)' : ''}: ${si} fecha${si===1?'':'s'} · ${c.sala}`);
-    S.active = c.id;
-  }
-  save(); render(); toast(out.join('\n'));
+    Object.entries(o.a || {}).forEach(([k,val]) => { const d = isoRe.test(k) ? k : c.dates[+k];
+      if (d && c.dates.includes(d) && CYCLE.includes(String(val))) a[d] = String(val); });
+    return {c, v, name:(v ? v.name : (o.n || 'Sin nombre').slice(0,60)), a};
+  });
+}
+const summary = r => r.err ? '⚠️ ' + r.err :
+  `${r.name}${r.v ? '' : ' (nueva)'} · ${r.c.title} ${r.c.sala}\n` +
+  (Object.keys(r.a).sort().map(d => `   ${fds(d)}: ${ansLabel(r.c, r.a[d])}`).join('\n') || '   (sin fechas marcadas)');
+let lastResult = '';
+function commitReplies(list){
+  const out = [];
+  list.forEach(r => {
+    if (r.err) { out.push('⚠️ ' + r.err); return; }
+    let v = r.v;
+    if (!v) { v = {id:uid(), name:r.name, phone:'', salas:[r.c.sala]}; S.vols.push(v); }
+    if (!(v.salas||[]).includes(r.c.sala)) (v.salas ||= []).push(r.c.sala);
+    const old = (S.resp[r.c.id] ||= {})[v.id];
+    S.resp[r.c.id][v.id] = {a:r.a, ts:Date.now(), rc:old?.rc || {}};
+    S.active = r.c.id;
+    out.push(summary({...r, v}));
+  });
+  lastResult = out.join('\n');
+  save();
 }
 
 // ---------- vistas ----------
@@ -175,11 +204,14 @@ function convPicker(){
 
 function tablero(){
   const c = conv();
-  const pasteBox = `<div class="card paste"><b>📥 Pegar respuesta de WhatsApp</b>
-    <p class="muted" style="margin:4px 0 8px">Mantén presionado el mensaje de la señora → Copiar → pégalo aquí.</p>
-    <textarea id="pasteTxt" placeholder="Pega aquí el mensaje…" style="min-height:70px"></textarea>
-    <div class="row" style="margin-top:8px"><button class="btn p" id="pasteGo">Registrar</button>
-    <button class="btn ghost" id="pasteClip">Pegar del portapapeles</button></div></div>`;
+  const pasteBox = `<div class="card paste">
+    <b style="font-size:17px">📥 Registrar respuesta</b>
+    <ol class="steps"><li>En WhatsApp mantén presionado su mensaje → <b>Copiar</b></li>
+      <li>Toca el cuadro de abajo → <b>Pegar</b></li><li>Toca el botón verde <b>Registrar</b></li></ol>
+    <textarea id="pasteTxt" placeholder="Mantén presionado aquí → Pegar" style="min-height:64px"></textarea>
+    <div id="pastePrev"></div>
+    <button class="btn wa big" id="pasteGo" disabled>✅ Registrar respuesta</button>
+    ${lastResult ? `<div class="result"><b>Registrado ✓</b><pre>${esc(lastResult)}</pre></div>` : ''}</div>`;
   if (!c) { main.innerHTML = pasteBox + `<div class="empty card">Aún no hay convocatorias.<br><br><button class="btn p" data-go="convocar">Crear la primera</button></div>`; return bindCommon(); }
   const people = volsOf(c.sala);
   const R = S.resp[c.id] || {};
@@ -187,16 +219,21 @@ function tablero(){
   const need = +c.need || 0;
   let huecos = 0;
   const days = c.dates.map(d => {
+    let rcN = 0, anyN = new Set();
     const slots = [1,2].map(k => {
-      const names = S.vols.filter(v => (R[v.id]?.a[d] || '').includes(String(k))).map(v => v.name);
-      const cls = names.length === 0 ? 'b-bad' : names.length < need ? 'b-warn' : 'b-ok';
-      if (names.length < need) huecos++;
-      return `<div class="slot"><span class="badge ${cls}">${names.length}${need?'/'+need:''}</span>
+      const vs = S.vols.filter(v => (R[v.id]?.a[d] || '').includes(String(k)));
+      const cls = vs.length === 0 ? 'b-bad' : vs.length < need ? 'b-warn' : 'b-ok';
+      if (vs.length < need) huecos++;
+      vs.forEach(v => anyN.add(v.id));
+      return `<div class="slot"><span class="badge ${cls}">${vs.length}${need?'/'+need:''}</span>
         <span class="n">${esc(c.reus[k-1])}</span>
-        <span class="grow">${names.map(n => `<span class="tag">${esc(n)}</span>`).join('') || '<span class="muted">Nadie aún</span>'}</span></div>`;
+        <span class="grow">${vs.map(v => { const on = !!R[v.id]?.rc?.[d];
+          return `<button class="tag rc ${on?'on':''}" data-rc="${esc(v.id)}|${esc(d)}">${on?'✓ ':''}${esc(v.name)}</button>`; }).join('') || '<span class="muted">Nadie aún</span>'}</span></div>`;
     }).join('');
+    anyN.forEach(id => { if (R[id]?.rc?.[d]) rcN++; });
     const full = [1,2].every(k => S.vols.filter(v => (R[v.id]?.a[d]||'').includes(String(k))).length >= need);
-    return `<div class="card day" style="border-left-color:${full?'var(--ok)':'var(--bad)'}"><div class="t">${esc(fdl(d))}</div>${slots}</div>`;
+    return `<div class="card day" style="border-left-color:${full?'var(--ok)':'var(--bad)'}">
+      <div class="t row"><span class="grow">${esc(fdl(d))}</span>${anyN.size ? `<span class="muted" style="font-weight:500">${rcN}/${anyN.size} reconfirmadas</span>` : ''}</div>${slots}</div>`;
   }).join('');
   const sentMap = S.sent[c.id] || {};
   const grid = `<div class="tbl"><table><thead><tr><th>Voluntaria</th>${c.dates.map(d => `<th>${esc(fds(d))}</th>`).join('')}<th></th></tr></thead><tbody>
@@ -210,72 +247,106 @@ function tablero(){
     <div class="stats">
       <div class="stat"><b>${answered.length}/${people.length}</b><span>respondieron</span></div>
       <div class="stat"><b style="color:${huecos?'var(--bad)':'var(--ok)'}">${huecos}</b><span>reuniones sin cubrir</span></div>
-      <div class="stat"><b>${need}</b><span>se necesitan por reunión</span></div>
+      <div class="stat"><div class="step"><button data-need="-1">−</button><b>${need}</b><button data-need="1">+</button></div><span>se necesitan por reunión</span></div>
     </div>
-    <h2>Cobertura · <span class="chip" style="background:var(--${esc(c.sala)})">${esc(c.sala)}</span></h2>${days}
+    <h2>Cobertura · <span class="chip" style="background:var(--${esc(c.sala)})">${esc(c.sala)}</span></h2>
+    <p class="muted" style="margin-top:-4px">Cuando vuelvas a confirmar con alguien que sí va, toca su nombre: queda con ✓ verde.</p>${days}
     <h2>Respuestas</h2>${people.length ? grid : '<div class="card empty">No hay voluntarias en esta área. Agrégalas en la pestaña Voluntarias.</div>'}`;
   bindCommon();
 }
 
-function vars(c, v){ return {nombre:(v?.name||'').split(' ')[0], titulo:c.title, sala:c.sala, area:c.sala, enlace: v ? personalLink(c,v) : groupLink(c)}; }
+const firstOf = v => v.first || (v.name||'').split(' ')[0];
+const lastOf = v => v.last ?? (v.name||'').split(' ').slice(1).join(' ');
+function vars(c, v){ return {nombre:v ? firstOf(v) : '', titulo:c.title, sala:c.sala, area:c.sala, enlace: v ? personalLink(c,v) : groupLink(c)}; }
 
-let draft = null;
+// ---------- convocar ----------
+let draft = null, draftFor = null, grpTxt = null;
+const WD = [['0','domingos'],['6','sábados'],['5','viernes'],['3','miércoles']];
+function newDraft(){ return {title:'', sala:'Maternal', dates:[], reus:['1ª reunión','2ª reunión'], need:10, wd:'0'}; }
 function convocar(){
-  const c = conv();
-  if (!draft) draft = {title:'', sala:'Maternal', dates:[], reus:['1ª reunión','2ª reunión'], need:2};
-  const now = new Date(); const nextMonth = iso(new Date(now.getFullYear(), now.getMonth() + (now.getDate() > 20 ? 1 : 0), 1)).slice(0,7);
-  let sendBlock = '';
-  if (c) {
-    const sentMap = S.sent[c.id] || {}; const R = S.resp[c.id] || {};
-    const people = volsOf(c.sala);
-    sendBlock = convPicker() + `<div class="card"><b>Enviar “${esc(c.title)}” · ${esc(c.sala)}</b>
-      <p class="muted">${c.dates.map(fds).join(' · ')}</p>
-      <label>Opción A · Un solo mensaje al grupo de WhatsApp</label>
-      <div class="row"><button class="btn wa" data-copy="grupo">Copiar mensaje para el grupo</button>
-      <button class="btn" data-copy="link">Copiar solo el enlace</button>
-      <a class="btn" target="_blank" rel="noopener" href="${esc(groupLink(c))}">Ver cómo lo ven ↗</a></div>
-      <label style="margin-top:16px">Opción B · Enlace personal a cada una</label>
-      ${people.length ? people.map(v => `<div class="vol"><span class="grow">${esc(v.name)}${R[v.id]?' <span class="tag">respondió ✓</span>':''}</span>
-        ${v.phone ? `<a class="btn sm ${sentMap[v.id]?'done':'wa'}" data-sent="${esc(v.id)}" target="_blank" rel="noopener" href="${esc(wa(v.phone, fill(S.tplInv, vars(c,v))))}">${sentMap[v.id]?'Enviado ✓':'Enviar'}</a>` : '<span class="muted">sin teléfono</span>'}</div>`).join('')
-        : '<p class="muted">No hay voluntarias en esta área todavía.</p>'}
-      <div class="row" style="margin-top:12px"><button class="btn ghost sm" id="delConv">Borrar esta convocatoria</button></div></div>`;
-  }
-  main.innerHTML = sendBlock + `<h2>Nueva convocatoria</h2><div class="card">
-    <div class="grid2"><div><label>Título</label><input id="cTitle" placeholder="Ej. Diciembre" value="${esc(draft.title)}"></div>
+  let sel = S.convSel;
+  if (sel !== 'new' && !S.convs.find(x => x.id === sel)) sel = S.convs.length ? conv().id : 'new';
+  const c = sel === 'new' ? null : S.convs.find(x => x.id === sel);
+  if (c) S.active = c.id;
+  if (draftFor !== sel) { draft = c ? {title:c.title, sala:c.sala, dates:c.dates.slice(), reus:c.reus.slice(), need:c.need, wd:'0'} : newDraft(); draftFor = sel; grpTxt = null; }
+  const now = new Date(); const defMonth = iso(new Date(now.getFullYear(), now.getMonth() + (now.getDate() > 20 ? 1 : 0), 1)).slice(0,7);
+  const picker = `<select id="cpick" class="bigsel">
+    <option value="new" ${sel==='new'?'selected':''}>➕ Nueva convocatoria</option>
+    ${S.convs.slice().reverse().map(x => `<option value="${esc(x.id)}" ${x.id===sel?'selected':''}>📋 ${esc(x.title)} · ${esc(x.sala)}</option>`).join('')}</select>`;
+
+  const form = `
+    <div class="grid2"><div><label>Título</label><input id="cTitle" placeholder="Ej. Enero" value="${esc(draft.title)}"></div>
     <div><label>Área</label><select id="cSala">${SALAS.map(s => `<option ${s===draft.sala?'selected':''}>${s}</option>`).join('')}</select></div></div>
     <label>Fechas</label>
-    <div class="row"><input type="date" id="cDate" class="grow" style="width:auto"><button class="btn" id="addDate">Agregar</button></div>
-    <div class="row" style="margin-top:6px"><span class="muted">o todos los</span>
-      <select id="cWd" style="width:auto"><option value="0">domingos</option><option value="6">sábados</option><option value="3">miércoles</option><option value="5">viernes</option></select>
-      <span class="muted">de</span><input type="month" id="cMonth" value="${nextMonth}" style="width:auto"><button class="btn" id="addMonth">Agregar</button></div>
-    <div class="dates">${draft.dates.map(d => `<span class="tag">${esc(fds(d))}<button data-rm="${esc(d)}">×</button></span>`).join('') || '<span class="muted">Sin fechas aún</span>'}</div>
+    <div class="sundays">
+      <div class="row"><span>📅 Todos los</span>
+        <select id="cWd" style="width:auto">${WD.map(([v,t]) => `<option value="${v}" ${v===String(draft.wd)?'selected':''}>${t}</option>`).join('')}</select>
+        <span>de</span><input type="month" id="cMonth" value="${esc(draft.month || defMonth)}" style="width:auto;flex:1;min-width:140px"></div>
+      <button class="btn p" id="addMonth" style="width:100%;justify-content:center;margin-top:8px">Agregar esas fechas</button>
+    </div>
+    <div class="dates">${draft.dates.map(d => `<span class="tag">${esc(fds(d))}<button data-rm="${esc(d)}" aria-label="Quitar">×</button></span>`).join('') || '<span class="muted">Sin fechas aún</span>'}</div>
+    <details style="margin-top:8px"><summary class="muted" style="font-weight:500">+ Agregar una fecha suelta</summary>
+      <div class="row" style="margin-top:6px"><input type="date" id="cDate" style="width:auto;flex:1"><button class="btn" id="addDate">Agregar</button></div></details>
     <div class="grid2"><div><label>Nombre 1ª reunión</label><input id="cR1" value="${esc(draft.reus[0])}" placeholder="1ª reunión · 9:00"></div>
     <div><label>Nombre 2ª reunión</label><input id="cR2" value="${esc(draft.reus[1])}" placeholder="2ª reunión · 11:30"></div></div>
-    <label>¿Cuántas voluntarias necesitas por reunión?</label><input type="number" id="cNeed" min="0" max="20" value="${esc(draft.need)}" style="width:110px">
-    <div style="margin-top:14px"><button class="btn p" id="saveConv">Crear convocatoria</button></div></div>
+    <label>¿Cuántas voluntarias necesitas por reunión?</label><input type="number" id="cNeed" min="0" max="60" value="${esc(draft.need)}" style="width:110px">
+    <div class="row" style="margin-top:14px"><button class="btn p" id="saveConv">${c ? 'Guardar cambios' : 'Crear convocatoria'}</button>
+      ${c ? '<button class="btn ghost" id="delConv" style="color:var(--bad)">Borrar convocatoria</button>' : ''}</div>`;
+
+  let body = '';
+  if (!c) {
+    body = `<div class="card"><b>Nueva convocatoria</b>${form}</div>`;
+  } else {
+    const sentMap = S.sent[c.id] || {}; const R = S.resp[c.id] || {};
+    const people = volsOf(c.sala);
+    if (grpTxt === null) grpTxt = fill(S.tplGrupo, vars(c));
+    body = `<div class="card"><b>Enviar “${esc(c.title)}” · ${esc(c.sala)}</b>
+      <p class="muted">${c.dates.map(fds).join(' · ')}</p>
+      <label>Opción A · Un mensaje al grupo de WhatsApp (ya va armado, puedes cambiarlo)</label>
+      <textarea id="grpTxt" style="min-height:120px">${esc(grpTxt)}</textarea>
+      <div class="row" style="margin-top:8px"><a class="btn wa" id="grpWa" target="_blank" rel="noopener" href="${esc(wa('', grpTxt))}">Abrir WhatsApp y elegir el grupo</a>
+      <button class="btn" id="grpCopy">Copiar</button>
+      <a class="btn ghost" target="_blank" rel="noopener" href="${esc(groupLink(c))}">Ver cómo lo ven ↗</a></div>
+      <label style="margin-top:18px">Opción B · Enlace personal a cada una</label>
+      ${people.length ? people.map(v => `<div class="vol"><span class="grow">${esc(v.name)}${R[v.id]?' <span class="tag">respondió ✓</span>':''}</span>
+        ${v.phone ? `<a class="btn sm ${sentMap[v.id]?'done':'wa'}" data-sent="${esc(v.id)}" target="_blank" rel="noopener" href="${esc(wa(v.phone, fill(S.tplInv, vars(c,v))))}">${sentMap[v.id]?'Enviado ✓':'Enviar'}</a>` : '<span class="muted">sin teléfono</span>'}</div>`).join('')
+        : '<p class="muted">No hay voluntarias en esta área todavía.</p>'}</div>
+      <details class="card"><summary>✏️ Editar convocatoria</summary>${form}</details>`;
+  }
+  main.innerHTML = picker + body + `
     <details class="card"><summary>Textos de los mensajes</summary>
       <p class="muted">Puedes usar {nombre}, {titulo}, {area} y {enlace}.</p>
       <label>Invitación personal</label><textarea data-tpl="tplInv">${esc(S.tplInv)}</textarea>
       <label>Recordatorio</label><textarea data-tpl="tplRec">${esc(S.tplRec)}</textarea>
       <label>Mensaje al grupo</label><textarea data-tpl="tplGrupo">${esc(S.tplGrupo)}</textarea></details>`;
-  const keep = () => { draft.title = $('#cTitle').value; draft.sala = $('#cSala').value; draft.reus = [$('#cR1').value, $('#cR2').value]; draft.need = $('#cNeed').value; };
+
+  $('#cpick').onchange = e => { S.convSel = e.target.value; save(); convocar(); };
+  const keep = () => { draft.title = $('#cTitle').value; draft.sala = $('#cSala').value; draft.reus = [$('#cR1').value, $('#cR2').value];
+    draft.need = $('#cNeed').value; draft.wd = $('#cWd').value; draft.month = $('#cMonth').value; };
+  const redraw = () => { const open = !!main.querySelector('details[open] #cTitle'); convocar(); if (open) { const d = $('#cTitle').closest('details'); if (d) d.open = true; } };
   const addD = d => { if (d && !draft.dates.includes(d)) { draft.dates.push(d); draft.dates.sort(); } };
-  $('#addDate').onclick = () => { keep(); addD($('#cDate').value); convocar(); };
-  $('#addMonth').onclick = () => { keep(); const [y,m] = ($('#cMonth').value||'').split('-').map(Number); if (!y) return;
-    const wd = +$('#cWd').value; for (let d = new Date(y, m-1, 1); d.getMonth() === m-1; d.setDate(d.getDate()+1)) if (d.getDay() === wd) addD(iso(d)); convocar(); };
-  main.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { keep(); draft.dates = draft.dates.filter(d => d !== b.dataset.rm); convocar(); });
+  $('#addDate').onclick = () => { keep(); addD($('#cDate').value); redraw(); };
+  $('#addMonth').onclick = () => { keep(); const [y,m] = (draft.month||'').split('-').map(Number); if (!y) return;
+    const wd = +draft.wd; let n = 0;
+    for (let d = new Date(y, m-1, 1); d.getMonth() === m-1; d.setDate(d.getDate()+1)) if (d.getDay() === wd) { addD(iso(d)); n++; }
+    if (!draft.title.trim()) draft.title = cap(new Date(y, m-1, 1).toLocaleDateString('es-MX', {month:'long'}));
+    toast(`${n} fechas agregadas`); redraw(); };
+  main.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { keep(); draft.dates = draft.dates.filter(d => d !== b.dataset.rm); redraw(); });
   $('#saveConv').onclick = () => { keep();
-    if (!draft.title.trim()) return toast('Ponle un título (ej. Diciembre)');
+    if (!draft.title.trim()) return toast('Ponle un título (ej. Enero)');
     if (!draft.dates.length) return toast('Agrega al menos una fecha');
-    const nc = {id:uid(), title:draft.title.trim(), sala:draft.sala, dates:draft.dates.slice(),
-      reus:draft.reus.map((r,i) => r.trim() || `${i+1}ª reunión`), need:Math.max(0, +draft.need || 0), created:Date.now()};
-    S.convs.push(nc); S.active = nc.id; draft = null; save(); toast('Convocatoria creada. Ahora envíala 👇'); convocar(); window.scrollTo(0,0); };
-  main.querySelectorAll('[data-tpl]').forEach(t => t.oninput = () => { S[t.dataset.tpl] = t.value; save(); });
+    const data = {title:draft.title.trim(), sala:draft.sala, dates:draft.dates.slice(),
+      reus:draft.reus.map((r,i) => r.trim() || `${i+1}ª reunión`), need:Math.max(0, +draft.need || 0)};
+    if (c) { Object.assign(c, data); draftFor = null; save(); toast('Cambios guardados ✓'); }
+    else { const nc = {id:uid(), ...data, created:Date.now()}; S.convs.push(nc); S.active = S.convSel = nc.id; draftFor = null; save(); toast('Convocatoria creada. Ahora envíala 👇'); }
+    convocar(); window.scrollTo(0,0); };
+  main.querySelectorAll('[data-tpl]').forEach(t => t.oninput = () => { S[t.dataset.tpl] = t.value; if (t.dataset.tpl === 'tplGrupo') grpTxt = null; save(); });
   if (c) {
-    main.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => copy(b.dataset.copy === 'grupo' ? fill(S.tplGrupo, vars(c)) : groupLink(c)));
+    $('#grpTxt').oninput = e => { grpTxt = e.target.value; $('#grpWa').href = wa('', grpTxt); };
+    $('#grpCopy').onclick = () => copy(grpTxt);
     main.querySelectorAll('[data-sent]').forEach(a => a.addEventListener('click', () => { (S.sent[c.id] ||= {})[a.dataset.sent] = Date.now(); save(); setTimeout(convocar, 300); }));
     $('#delConv').onclick = () => { if (!confirm(`¿Borrar “${c.title} · ${c.sala}” y sus respuestas?`)) return;
-      S.convs = S.convs.filter(x => x.id !== c.id); delete S.resp[c.id]; delete S.sent[c.id]; S.active = null; save(); convocar(); };
+      S.convs = S.convs.filter(x => x.id !== c.id); delete S.resp[c.id]; delete S.sent[c.id]; S.active = null; S.convSel = 'new'; draftFor = null; save(); convocar(); };
   }
   bindCommon();
 }
@@ -284,20 +355,21 @@ let editing = null, filtro = '';
 function vols(){
   const list = SALAS.map(s => { const vs = volsOf(s).filter(v => !filtro || norm(v.name).includes(norm(filtro)));
     return `<h2><span class="chip" style="background:var(--${s})">${s}</span> <span class="muted">${volsOf(s).length}</span></h2>
-    <div class="card">${vs.length ? vs.map(v => `<div class="vol"><span class="grow"><b>${esc(v.name)}</b><br><span class="muted">${esc(v.phone || 'sin teléfono')}</span></span>
+    <div class="card">${vs.length ? vs.map(v => `<div class="vol"><span class="grow"><b>${esc(v.name)}</b>${v.name.trim().includes(' ') ? '' : ' <span class="tag" style="background:#fff3dc;color:#9a6a12">falta apellido</span>'}<br><span class="muted">${esc(v.phone || 'sin teléfono')}</span></span>
       ${v.phone ? `<a class="btn sm wa" target="_blank" rel="noopener" href="https://wa.me/${esc(waNum(v.phone))}">WhatsApp</a>` : ''}
       <button class="btn sm ghost" data-edit="${esc(v.id)}">Editar</button></div>`).join('') : '<p class="muted">Nadie aquí todavía.</p>'}</div>`; }).join('');
   const sinSala = S.vols.filter(v => !(v.salas||[]).length);
   const e = editing ? S.vols.find(v => v.id === editing) : null;
   main.innerHTML = `
     <div class="card"><b>${e ? 'Editar voluntaria' : 'Agregar voluntaria'}</b>
-      <div class="grid2"><div><label>Nombre</label><input id="vName" value="${esc(e?.name||'')}"></div>
-      <div><label>Teléfono (10 dígitos)</label><input id="vPhone" type="tel" value="${esc(e?.phone||'')}"></div></div>
+      <div class="grid2"><div><label>Nombre</label><input id="vFirst" placeholder="Ej. María José" autocapitalize="words" value="${esc(e ? firstOf(e) : '')}"></div>
+      <div><label>Apellido</label><input id="vLast" placeholder="Ej. Garza" autocapitalize="words" value="${esc(e ? lastOf(e) : '')}"></div></div>
+      <label>Teléfono (10 dígitos)</label><input id="vPhone" type="tel" value="${esc(e?.phone||'')}">
       <label>Áreas</label><div class="row">${SALAS.map(s => `<label style="margin:0;color:var(--ink);font-weight:500"><input type="checkbox" data-sala="${s}" style="width:auto" ${(e?.salas||[]).includes(s)?'checked':''}> ${s}</label>`).join('')}</div>
       <div class="row" style="margin-top:12px"><button class="btn p" id="vSave">${e ? 'Guardar' : 'Agregar'}</button>
       ${e ? '<button class="btn ghost" id="vCancel">Cancelar</button><button class="btn ghost" id="vDel" style="color:var(--bad)">Eliminar</button>' : ''}</div></div>
     <details class="card"><summary>Pegar lista completa</summary>
-      <p class="muted">Una por renglón: <i>Nombre, teléfono, área</i>. El área puede ser bebés, maternal o kinder (o varias).</p>
+      <p class="muted">Una por renglón: <i>Nombre y apellido, teléfono, área</i>. El área puede ser bebés, maternal o kinder (o varias).</p>
       <textarea id="bulk" placeholder="Mary López, 8112345678, maternal&#10;Ana Garza, 8187654321, bebés kinder"></textarea>
       <button class="btn p" id="bulkGo" style="margin-top:8px">Importar</button></details>
     <details class="card"><summary>💬 Mensaje rápido a varias</summary>
@@ -308,19 +380,22 @@ function vols(){
     <input id="vSearch" placeholder="Buscar voluntaria…" value="${esc(filtro)}">
     ${list}
     ${sinSala.length ? `<h2>Sin área</h2><div class="card">${sinSala.map(v => `<div class="vol"><span class="grow">${esc(v.name)}</span><button class="btn sm ghost" data-edit="${esc(v.id)}">Editar</button></div>`).join('')}</div>` : ''}`;
-  $('#vSave').onclick = () => { const name = $('#vName').value.trim(); if (!name) return toast('Escribe el nombre');
+  $('#vSave').onclick = () => { const first = $('#vFirst').value.trim().replace(/\s+/g,' '), last = $('#vLast').value.trim().replace(/\s+/g,' ');
+    if (!first) return toast('Escribe el nombre'); if (!last) return toast('Escribe también el apellido');
+    const name = first + ' ' + last;
     const salas = [...main.querySelectorAll('[data-sala]:checked')].map(x => x.dataset.sala);
-    if (e) Object.assign(e, {name, phone:$('#vPhone').value.trim(), salas});
-    else S.vols.push({id:uid(), name, phone:$('#vPhone').value.trim(), salas});
+    if (e) Object.assign(e, {name, first, last, phone:$('#vPhone').value.trim(), salas});
+    else S.vols.push({id:uid(), name, first, last, phone:$('#vPhone').value.trim(), salas});
     editing = null; save(); toast(e ? 'Guardado' : 'Agregada ✓'); vols(); };
   if (e) { $('#vCancel').onclick = () => { editing = null; vols(); };
     $('#vDel').onclick = () => { if (!confirm(`¿Eliminar a ${e.name}?`)) return; S.vols = S.vols.filter(v => v.id !== e.id);
       Object.values(S.resp).forEach(r => delete r[e.id]); editing = null; save(); vols(); }; }
   main.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => { editing = b.dataset.edit; vols(); window.scrollTo(0,0); });
   $('#vSearch').oninput = ev => { filtro = ev.target.value; const pos = ev.target.selectionStart; vols(); const i = $('#vSearch'); i.focus(); i.setSelectionRange(pos,pos); };
-  $('#bulkGo').onclick = () => { let n = 0;
+  $('#bulkGo').onclick = () => { let n = 0, sinAp = 0;
     $('#bulk').value.split('\n').map(l => l.trim()).filter(Boolean).forEach(l => {
-      const parts = l.split(/[,;\t]/).map(x => x.trim()); const name = parts[0]; if (!name) return;
+      const parts = l.split(/[,;\t]/).map(x => x.trim()); const name = (parts[0]||'').replace(/\s+/g,' '); if (!name) return;
+      if (!name.includes(' ')) sinAp++;
       const phone = (parts.find((p,i) => i > 0 && /\d{7,}/.test(p.replace(/\D/g,''))) || '');
       const rest = norm(parts.slice(1).join(' '));
       const salas = SALAS.filter(s => rest.includes(norm(s).slice(0,4)));
@@ -328,11 +403,11 @@ function vols(){
       if (ex) { if (phone) ex.phone = phone; salas.forEach(s => ex.salas.includes(s) || ex.salas.push(s)); }
       else S.vols.push({id:uid(), name, phone, salas});
       n++; });
-    save(); toast(`${n} voluntaria${n===1?'':'s'} importada${n===1?'':'s'}`); vols(); };
+    save(); toast(`${n} voluntaria${n===1?'':'s'} importada${n===1?'':'s'}` + (sinAp ? `\n⚠️ ${sinAp} sin apellido: agrégaselo con Editar` : '')); vols(); };
   const qRender = () => { const sala = $('#qSala').value; const txt = $('#qTxt').value;
     const vs = (sala ? volsOf(sala) : S.vols.slice().sort((a,b) => a.name.localeCompare(b.name,'es'))).filter(v => v.phone);
     $('#qList').innerHTML = !txt.trim() ? '' : vs.map(v => `<div class="vol"><span class="grow">${esc(v.name)}</span>
-      <a class="btn sm wa" target="_blank" rel="noopener" href="${esc(wa(v.phone, fill(txt, {nombre:v.name.split(' ')[0]})))}" data-q>Enviar</a></div>`).join('') || '<p class="muted">Nadie con teléfono.</p>';
+      <a class="btn sm wa" target="_blank" rel="noopener" href="${esc(wa(v.phone, fill(txt, {nombre:firstOf(v)})))}" data-q>Enviar</a></div>`).join('') || '<p class="muted">Nadie con teléfono.</p>';
     $('#qList').querySelectorAll('[data-q]').forEach(a => a.addEventListener('click', () => { a.classList.remove('wa'); a.classList.add('done'); a.textContent = 'Enviado ✓'; })); };
   $('#qSala').onchange = qRender; $('#qTxt').oninput = () => { S.quick = $('#qTxt').value; save(); qRender(); }; qRender();
   bindCommon();
@@ -364,16 +439,34 @@ function ajustes(){
 }
 
 function bindCommon(){
-  const p = $('#pick'); if (p) p.onchange = () => { S.active = p.value; save(); render(); };
+  const p = $('#pick'); if (p) p.onchange = () => { S.active = S.convSel = p.value; lastResult = ''; save(); render(); };
   main.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { S.tab = b.dataset.go; save(); render(); });
-  const go = $('#pasteGo'); if (go) go.onclick = () => ingest($('#pasteTxt').value);
-  const clip = $('#pasteClip'); if (clip) clip.onclick = async () => { try { ingest(await navigator.clipboard.readText()); } catch(e) { toast('Pega con el dedo en el cuadro (mantén presionado → Pegar)'); } };
-  const pt = $('#pasteTxt'); if (pt) pt.addEventListener('paste', () => setTimeout(() => /R:[A-Za-z0-9_-]{8,}/.test(pt.value) && ingest(pt.value), 50));
+  const pt = $('#pasteTxt'), go = $('#pasteGo'), prev = $('#pastePrev');
+  if (pt) {
+    let parsed = [];
+    const check = () => {
+      parsed = parseReplies(pt.value);
+      const ok = parsed.filter(r => !r.err);
+      if (!pt.value.trim()) { prev.innerHTML = ''; go.disabled = true; go.classList.remove('pulse'); return; }
+      if (!parsed.length) { prev.innerHTML = `<div class="prev bad">No veo el código <b>R:…</b> en ese texto. Si te contestó con sus propias palabras, márcala tocando las casillas de la tabla <b>Respuestas</b> más abajo.</div>`; go.disabled = true; go.classList.remove('pulse'); return; }
+      prev.innerHTML = `<div class="prev"><b>Esto se va a registrar:</b><pre>${esc(parsed.map(summary).join('\n'))}</pre></div>`;
+      go.disabled = !ok.length; go.classList.toggle('pulse', !!ok.length);
+    };
+    pt.addEventListener('input', check);
+    pt.addEventListener('paste', () => setTimeout(check, 30));
+    go.onclick = () => { if (!parsed.filter(r => !r.err).length) return; commitReplies(parsed); render(); toast('Registrado ✓'); };
+  }
+  main.querySelectorAll('[data-need]').forEach(b => b.onclick = () => { const c = conv(); c.need = Math.max(0, (+c.need || 0) + +b.dataset.need); save(); const y = window.scrollY; tablero(); window.scrollTo(0, y); });
+  main.querySelectorAll('[data-rc]').forEach(b => b.onclick = () => {
+    const c = conv(); const [vid, d] = b.dataset.rc.split('|'); const r = S.resp[c.id]?.[vid]; if (!r) return;
+    r.rc ||= {}; if (r.rc[d]) delete r.rc[d]; else r.rc[d] = true;
+    save(); const y = window.scrollY; tablero(); window.scrollTo(0, y); });
   main.querySelectorAll('[data-cell]').forEach(b => b.onclick = () => {
     const c = conv(); const [vid, d] = b.dataset.cell.split('|');
-    const r = ((S.resp[c.id] ||= {})[vid] ||= {a:{}, ts:Date.now()});
+    const r = ((S.resp[c.id] ||= {})[vid] ||= {a:{}, ts:Date.now(), rc:{}});
     const next = CYCLE[(CYCLE.indexOf(r.a[d] || '') + 1) % CYCLE.length];
     if (next) r.a[d] = next; else delete r.a[d];
+    if (!next || next === '0') delete (r.rc || {})[d];
     if (!Object.keys(r.a).length) delete S.resp[c.id][vid];
     save(); const y = window.scrollY; tablero(); window.scrollTo(0, y); });
 }
