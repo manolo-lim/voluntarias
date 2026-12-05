@@ -24,6 +24,9 @@
   body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
   header{position:relative;z-index:5;background:var(--brand);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 0}
   header h1{margin:0;font-size:19px}
+  .hrow{display:flex;align-items:center;gap:10px}
+  .hbtn{appearance:none;border:0;background:rgba(255,255,255,.18);color:#fff;width:40px;height:40px;border-radius:12px;font-size:22px;line-height:1;cursor:pointer;flex:none}
+  .hbtn[hidden]{display:none}
   header .s{opacity:.8;font-size:13px}
   nav{display:flex;gap:4px;margin-top:10px;overflow-x:auto}
   nav button{appearance:none;border:0;background:none;color:#fff;opacity:.75;font:inherit;font-weight:600;padding:9px 12px;border-radius:10px 10px 0 0;cursor:pointer;white-space:nowrap}
@@ -96,8 +99,9 @@
 </head>
 <body>
 <header>
-  <h1>Centro Voluntarias</h1>
-  <div class="s">Bebés · Maternal · Kinder</div>
+  <div class="hrow"><button class="hbtn" id="backBtn" aria-label="Atrás" hidden>‹</button>
+    <div class="grow"><h1>Centro Voluntarias</h1><div class="s">Bebés · Maternal · Kinder</div></div>
+    <button class="hbtn" id="homeBtn" aria-label="Inicio">🏠</button></div>
   <nav id="nav">
     <button data-tab="tablero">Tablero</button>
     <button data-tab="convocar">Convocar</button>
@@ -299,7 +303,7 @@ function convocar(){
   if (!c) {
     body = `<div class="card"><b>Nueva convocatoria</b>${form}</div>`;
   } else if (editMode) {
-    body = `<div class="card"><div class="row"><b class="grow">✏️ Editar “${esc(c.title)}”</b><button class="btn sm ghost" id="cancelEdit">Cancelar</button></div>${form}</div>`;
+    body = `<div class="card"><div class="row"><b class="grow">✏️ Editar “${esc(c.title)}”</b><button class="btn sm" id="cancelEdit">‹ Atrás</button></div>${form}</div>`;
   } else {
     const sentMap = S.sent[c.id] || {}; const R = S.resp[c.id] || {};
     const people = volsOf(c.sala);
@@ -348,8 +352,8 @@ function convocar(){
     convocar(); window.scrollTo(0,0); };
   }
   main.querySelectorAll('[data-tpl]').forEach(t => t.oninput = () => { S[t.dataset.tpl] = t.value; if (t.dataset.tpl === 'tplGrupo') grpTxt = null; save(); });
-  const oe = $('#openEdit'); if (oe) oe.onclick = () => { editMode = true; convocar(); window.scrollTo(0,0); };
-  const ce = $('#cancelEdit'); if (ce) ce.onclick = () => { editMode = false; draftFor = null; convocar(); window.scrollTo(0,0); };
+  const oe = $('#openEdit'); if (oe) oe.onclick = () => { editMode = true; history.pushState({tab:S.tab, edit:true}, ''); convocar(); window.scrollTo(0,0); };
+  const ce = $('#cancelEdit'); if (ce) ce.onclick = () => goBack();
   if (c && !editMode) {
     $('#grpTxt').oninput = e => { grpTxt = e.target.value; $('#grpWa').href = wa('', grpTxt); };
     $('#grpCopy').onclick = () => copy(grpTxt);
@@ -450,6 +454,7 @@ function ajustes(){
 }
 
 function bindCommon(){
+  const bb = $('#backBtn'); if (bb) bb.hidden = !(editMode || editing || S.tab !== 'tablero');
   const p = $('#pick'); if (p) p.onchange = () => { S.active = S.convSel = p.value; lastResult = ''; save(); render(); };
   main.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { S.tab = b.dataset.go; save(); render(); });
   const pt = $('#pasteTxt'), go = $('#pasteGo'), prev = $('#pastePrev');
@@ -482,7 +487,24 @@ function bindCommon(){
     save(); const y = window.scrollY; tablero(); window.scrollTo(0, y); });
 }
 
-$('#nav').onclick = e => { const t = e.target.closest('button'); if (!t) return; S.tab = t.dataset.tab; save(); render(); window.scrollTo(0,0); };
+// ---------- navegación: atrás / inicio ----------
+function goTab(tab, push = true){
+  if (tab === S.tab && !editMode && !editing) { window.scrollTo(0,0); return; }
+  editMode = false; draftFor = null; editing = null;
+  S.tab = tab; save(); if (push) history.pushState({tab}, ''); render(); window.scrollTo(0,0);
+}
+function goBack(){ if (history.state && (history.state.tab || history.state.edit) && history.length > 1) history.back(); else goTab('tablero', false); }
+window.addEventListener('popstate', e => {
+  const st = e.state || {tab:'tablero'};
+  editMode = !!st.edit; if (!st.edit) draftFor = null; editing = null;
+  S.tab = st.tab || 'tablero'; save(); render(); window.scrollTo(0,0);
+});
+const _render = render;
+render = function(){ _render(); $('#backBtn').hidden = !(editMode || editing || S.tab !== 'tablero'); };
+$('#nav').onclick = e => { const t = e.target.closest('button'); if (!t) return; goTab(t.dataset.tab); };
+$('#homeBtn').onclick = () => goTab('tablero');
+$('#backBtn').onclick = () => { if (editMode || editing) { if (editing) { editing = null; render(); window.scrollTo(0,0); } else goBack(); } else goBack(); };
+history.replaceState({tab:S.tab}, '');
 if (!S.phone && !S.vols.length) S.tab = 'ajustes';
 render();
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});

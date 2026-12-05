@@ -42,17 +42,34 @@
   .count{text-align:center;color:var(--soft);font-size:14px;margin:0 0 6px}
   .who{display:grid;gap:8px}
   .who button{appearance:none;font:inherit;text-align:left;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:#fff;cursor:pointer}
-  input[type=text]{width:100%;font:inherit;padding:13px 14px;border-radius:14px;border:1px solid var(--line);background:#fff}
+  input[type=text],input[type=tel]{width:100%;font:inherit;padding:13px 14px;border-radius:14px;border:1px solid var(--line);background:#fff}
   .link{background:none;border:0;color:var(--brand);font:inherit;font-size:15px;text-decoration:underline;padding:0;cursor:pointer}
   .thanks{text-align:center;padding:30px 10px}
   .thanks .big{font-size:56px}
   .muted{color:var(--soft);font-size:15px}
   .past{opacity:.45}
+  .topnav{display:flex;align-items:center;justify-content:space-between;margin:0 0 12px;min-height:40px}
+  .back{appearance:none;border:1px solid var(--line);background:#fff;color:var(--ink);font:inherit;font-size:16px;font-weight:600;padding:8px 14px;border-radius:12px;cursor:pointer}
+  .notme{display:block;width:100%;text-align:center;margin:4px 0 16px;background:#fff;border:1px dashed var(--line);border-radius:12px;padding:10px;font:inherit;font-size:15px;color:var(--brand);cursor:pointer}
+  .intro{margin:0 0 14px;font-size:17px}
+  .steps{display:flex;gap:6px;margin:0 0 16px}
+  .steps div{flex:1;text-align:center;font-size:13px;font-weight:600;color:var(--soft);padding:8px 4px;border-radius:12px;background:#efe9df}
+  .steps div b{display:block;font-size:16px}
+  .steps .now{background:var(--brand);color:#fff}
+  .steps .done{background:#e9f7ef;color:#17663b}
+  .ptitle{font-weight:800;font-size:18px;margin:0 0 4px}
+  .who button{display:flex;justify-content:space-between;align-items:center;font-size:17px}
+  .who button::after{content:"›";font-size:24px;color:var(--soft);line-height:1}
+  .or{display:flex;align-items:center;gap:10px;color:var(--soft);font-size:15px;margin:18px 0 10px}
+  .or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+  .primary{appearance:none;border:0;width:100%;background:var(--brand);color:#fff;font:inherit;font-weight:700;padding:14px;border-radius:14px;margin-top:10px;cursor:pointer}
+  .hint3{text-align:center;font-size:14px;color:var(--ink);margin:0 0 8px}
 </style>
 </head>
 <body>
 <main id="app"></main>
 <div class="bar" id="bar" hidden>
+  <p class="hint3" id="hint3"></p>
   <p class="count" id="count"></p>
   <a class="send off" id="send" href="#" target="_blank" rel="noopener">Enviar a Paola por WhatsApp</a>
 </div>
@@ -89,24 +106,25 @@
   const today = new Date(); today.setHours(0,0,0,0);
   const color = `var(--${P.s}, var(--brand))`;
 
-  function header(){
-    return `<span class="chip" style="background:${color}">${esc(P.s || 'Voluntariado')}</span>
+  function header(step, back){
+    const st = (n, t) => `<div class="${n < step ? 'done' : n === step ? 'now' : ''}"><b>${n < step ? '✓' : n}</b>${t}</div>`;
+    return `<div class="topnav">${back ? `<button class="back" id="topBack">‹ Atrás</button>` : '<span></span>'}<span class="chip" style="background:${color}">${esc(P.s || 'Voluntariado')}</span></div>
       <h1>${me && me.name ? 'Hola ' + esc(me.name.split(' ')[0]) + ' 🌸' : 'Hola 🌸'}</h1>
-      <p class="sub">Fechas de <b>${esc(P.t || 'voluntariado')}</b></p>`;
+      <p class="intro">Paola te pide tus fechas de <b>${esc(P.t || 'voluntariado')}</b> para <b>${esc(P.s || '')}</b>. Son 3 pasos:</p>
+      <div class="steps">${st(1,'Tu nombre')}${st(2,'Tus fechas')}${st(3,'Enviar')}</div>`;
   }
 
   function renderWho(){
     $('#bar').hidden = true;
     const list = (P.l || []).map(([id,name]) =>
       `<button data-id="${esc(id)}" data-name="${esc(name)}">${esc(name)}</button>`).join('');
-    app.innerHTML = header() + `
-      <div class="card"><p class="date">¿Quién eres?</p>
-      <div class="who">${list}</div>
-      <p class="muted" style="margin:14px 0 6px">${list ? '¿No estás en la lista? Escribe tu nombre, apellido y celular:' : 'Escribe tu nombre, apellido y celular:'}</p>
+    app.innerHTML = header(1) + `
+      <div class="card"><p class="ptitle">Paso 1 · ${list ? 'Toca tu nombre' : 'Escribe tus datos'}</p>
+      ${list ? `<div class="who" style="margin-top:10px">${list}</div><div class="or">¿No apareces? Escribe tus datos</div>` : '<p class="muted" style="margin:0 0 10px">Así Paola te tiene en su lista.</p>'}
       <input type="text" id="other" placeholder="Nombre y apellido" autocomplete="name" autocapitalize="words">
       <input type="tel" id="otherTel" placeholder="Tu celular (10 dígitos)" autocomplete="tel" style="margin-top:8px">
       <p id="otherErr" hidden style="color:#b9475a;font-size:15px;margin:6px 0 0">Escribe tu nombre <b>y tu apellido</b>, por favor.</p>
-      <div style="margin-top:10px"><button class="opt" id="otherOk" style="width:100%">Continuar</button></div></div>`;
+      <button class="primary" id="otherOk">Continuar →</button></div>`;
     app.querySelectorAll('.who button').forEach(b => b.onclick = () => { me = {id:b.dataset.id, name:b.dataset.name}; persist(); render(); });
     $('#otherOk').onclick = () => { const n = $('#other').value.trim().replace(/\s+/g,' ');
       if (n.length < 2 || !n.includes(' ')) { $('#otherErr').hidden = false; $('#otherErr').innerHTML = 'Escribe tu nombre <b>y tu apellido</b>, por favor.'; $('#other').focus(); return; }
@@ -128,7 +146,8 @@
   function updateBar(){
     const n = Object.keys(ans).length;
     const total = P.f.filter(d => pd(d) >= today).length;
-    $('#count').textContent = n ? `Marcaste ${n} de ${total} fechas` : 'Marca al menos una fecha';
+    $('#count').textContent = n ? `Marcaste ${n} de ${total} fechas` : 'Marca al menos una fecha para poder enviar';
+    $('#hint3').innerHTML = n ? '<b>Paso 3 ·</b> Toca el botón: se abre WhatsApp con tu respuesta lista y solo tocas <b>enviar ➤</b>' : '';
     const s = $('#send');
     if (n) { s.classList.remove('off'); s.href = waLink(P.p, message()); }
     else { s.classList.add('off'); s.href = '#'; }
@@ -146,10 +165,11 @@
         <button class="opt no ${a==='0'?'on':''}" data-i="${i}" data-k="0">No puedo esta fecha</button>
       </div></div>`;
     }).join('');
-    app.innerHTML = header() +
-      `<div class="tip">Toca la reunión en la que puedes ayudar. Si puedes en las dos, márcalas ambas. Al final toca <b>Enviar a Paola</b>.</div>` +
+    app.innerHTML = header(Object.keys(ans).length ? 3 : 2, !!P.l) +
+      (P.l ? `<button class="notme" id="chg2">¿No eres ${esc(me.name)}? Toca aquí para elegir tu nombre</button>` : '') +
+      `<div class="tip"><b>Paso 2 · Marca tus fechas.</b> En cada fecha toca la reunión en la que puedes ayudar (si puedes en las dos, márcalas ambas). Si no puedes, toca <b>No puedo</b>.</div>` +
       (cards || '<p class="muted">Estas fechas ya pasaron. ¡Gracias!</p>') +
-      (P.l ? `<p class="muted" style="text-align:center">¿No eres ${esc(me.name)}? <button class="link" id="chg">Cambiar nombre</button></p>` : '');
+      '';
     app.querySelectorAll('.opt[data-i]').forEach(b => b.onclick = () => {
       const i = b.dataset.i, k = b.dataset.k; let a = ans[i] || '';
       if (k === '0') a = a === '0' ? '' : '0';
@@ -157,17 +177,20 @@
       if (a) ans[i] = a; else delete ans[i];
       persist(); render();
     });
-    const chg = $('#chg'); if (chg) chg.onclick = () => { me = null; persist(); render(); };
+    const chg = () => { me = null; persist(); render(); window.scrollTo(0,0); };
+    if ($('#chg2')) $('#chg2').onclick = chg;
+    if ($('#topBack')) $('#topBack').onclick = chg;
     $('#bar').hidden = !cards;
     updateBar();
   }
 
   function renderThanks(){
     $('#bar').hidden = true;
-    app.innerHTML = header() + `<div class="thanks"><div class="big">💛</div><h1>¡Gracias!</h1>
-      <p class="muted">Si WhatsApp se abrió, solo falta tocar <b>enviar</b> ahí.<br>Si cambias de opinión, vuelve a abrir este enlace.</p>
+    app.innerHTML = header(3, true) + `<div class="thanks"><div class="big">💛</div><h1>¡Casi listo!</h1>
+      <p style="font-size:17px">En WhatsApp toca <b>enviar ➤</b> para que a Paola le llegue tu respuesta.</p>
+      <p class="muted">¿No se abrió WhatsApp? <a href="${esc(waLink(P.p, message()))}" target="_blank" rel="noopener">Toca aquí</a>.<br>Si cambias de opinión, vuelve a abrir este enlace.</p>
       <p><button class="link" id="back">Volver a mis fechas</button></p></div>`;
-    $('#back').onclick = () => { sent = false; render(); };
+    $('#back').onclick = $('#topBack').onclick = () => { sent = false; render(); window.scrollTo(0,0); };
   }
 
   $('#send').addEventListener('click', () => { if (Object.keys(ans).length) setTimeout(() => { sent = true; render(); }, 400); });
