@@ -126,6 +126,9 @@
   /* hoja inferior */
   .sheetbg{position:fixed;inset:0;background:rgba(20,20,30,.45);z-index:40;display:flex;align-items:flex-end;justify-content:center}
   .sheet{background:var(--bg);width:100%;max-width:640px;max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:14px 16px calc(18px + env(safe-area-inset-bottom))}
+  .sheet{position:relative}
+  .xbtn{position:absolute;top:12px;right:12px;appearance:none;border:0;background:#e6e0d6;color:var(--ink);width:36px;height:36px;border-radius:50%;font-size:17px;font-weight:700;line-height:1;cursor:pointer;z-index:2}
+  .sheet h3{padding-right:46px}
   .sheet .grab{width:44px;height:5px;border-radius:5px;background:#d6cfc3;margin:0 auto 10px}
   .sheet h3{margin:0 0 6px;font-size:19px}
   .steps{margin:6px 0 10px;padding-left:22px;font-size:14px;color:var(--soft)}
@@ -222,7 +225,7 @@ async function copy(text){ try { await navigator.clipboard.writeText(text); }
 function sheet(html, bind){
   closeSheet();
   const bg = document.createElement('div'); bg.className = 'sheetbg'; bg.id = 'sheet';
-  bg.innerHTML = `<div class="sheet" role="dialog"><div class="grab"></div>${html}
+  bg.innerHTML = `<div class="sheet" role="dialog"><div class="grab"></div><button class="xbtn" data-close aria-label="Cerrar sin cambios">✕</button>${html}
     <button class="btn ghost block" data-close style="margin-top:8px">Cerrar</button></div>`;
   bg.addEventListener('click', e => { if (e.target === bg || e.target.closest('[data-close]')) closeSheet(); });
   document.body.appendChild(bg); document.body.style.overflow = 'hidden';
