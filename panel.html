@@ -214,12 +214,13 @@ function def(){ return {
   tplRec:'Hola {nombre} 🌸 Te recuerdo marcar tus fechas de {titulo} ({area}) cuando puedas 🙏\n👉 {enlace}',
   tplGrupo:'Hola chicas 🌸 Ya están las fechas de {titulo} para {area}. Abran el enlace, elijan su nombre y marquen cuándo pueden ayudar 🙏\n👉 {enlace}',
   tplAyuda:'Hola chicas 🌸 Para el {fecha} todavía necesitamos voluntarias en {area}: {faltan}. ¿Quién nos echa la mano? 🙏\nMarca aquí 👉 {enlace}',
-  tplRecGrupo:'Hola chicas 🌸 Les recuerdo que este {fecha} nos toca servir:\n\n{lista}\n\nSi ya no puedes, avísame para buscar quién te cubra 🙏 ¡Gracias!',
+  tplRecGrupo:'Hola chicas 🌸 Les recuerdo que este {fecha} nos toca servir:\n\n{lista}\n\nSi por algo no vas a poder, avísame por favor 🙏 y, si te es posible, ayúdame a buscar a alguien que te pueda cubrir ese día. ¡Mil gracias por su servicio! 💛',
   quick:'' }; }
 let S;
 try { S = Object.assign(def(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch(e) { S = def(); }
 if (!S.tplAyuda) S.tplAyuda = def().tplAyuda;
 if (!S.tplRecGrupo) S.tplRecGrupo = def().tplRecGrupo;
+if (S.tplRecGrupo.includes('avísame para buscar quién te cubra')) S.tplRecGrupo = def().tplRecGrupo;
 const save = () => localStorage.setItem(KEY, JSON.stringify(S));
 
 const firstOf = v => v.first || (v.name||'').split(' ')[0];
