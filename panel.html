@@ -84,6 +84,7 @@
   .slot .n{font-size:13px;color:var(--soft);font-weight:700;min-width:84px;padding-top:5px}
   .rc{appearance:none;border:1px solid rgba(0,0,0,.06);background:#fff;font:inherit;font-size:14px;cursor:pointer;color:var(--ink)}
   .rc.on{background:#e9f7ef;border-color:#9fd6b4;color:#17663b;font-weight:700}
+  .addv{appearance:none;border:1.5px dashed rgba(0,0,0,.25);background:rgba(255,255,255,.6);font:inherit;font-size:13px;font-weight:700;color:var(--soft);cursor:pointer;padding:4px 12px}
   .rc{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;position:relative}
   /* modo temblor */
   .rc.jig{touch-action:none;animation:jig .26s ease-in-out infinite alternate;box-shadow:0 2px 6px rgba(0,0,0,.12)}
@@ -92,7 +93,7 @@
   .rc .x{position:absolute;top:-9px;left:-9px;width:22px;height:22px;border-radius:50%;background:#5d5a63;color:#fff;font-size:12px;font-weight:800;line-height:22px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.3)}
   .rc .x::after{content:"";position:absolute;inset:-9px}
   .rc.lift{opacity:.3;animation:none}
-  .ghost{position:fixed;z-index:70;pointer-events:none;transform:translate(-50%,-60%) scale(1.12) rotate(-3deg);box-shadow:0 10px 24px rgba(0,0,0,.28);animation:none}
+  .dragghost{position:fixed;z-index:70;pointer-events:none;transform:translate(-50%,-60%) scale(1.12) rotate(-3deg);box-shadow:0 10px 24px rgba(0,0,0,.28);animation:none}
   .slot.drop{background:rgba(47,111,115,.12);outline:2px dashed var(--brand);outline-offset:-2px;border-radius:10px}
   .jigbar{display:flex;align-items:center;gap:10px;background:#26252c;color:#fff;border-radius:12px;padding:8px 8px 8px 12px;margin:8px 0 2px;font-size:14px}
   .jigbar .btn{padding:7px 14px}
@@ -377,7 +378,7 @@ function areaBlock(d, area, hero){
     return `<div class="slot" data-drop="${esc(area)}|${k}"><span class="badge ${badgeCls(vs.length, need)}">${vs.length}${need ? '/' + need : ''}</span>
       <span class="n">${esc(c.reus[k-1])}</span>
       <span class="grow">${vs.map(v => { const on = !!R[v.id]?.rc?.[d];
-        return `<button class="tag rc ${on?'on':''} ${J?'jig':''}" data-rc="${esc(c.id)}|${esc(v.id)}|${esc(d)}|${k}">${J?'<span class="x" data-x aria-label="Quitar">✕</span>':''}${on?'✓ ':''}${esc(v.name)}</button>`; }).join('') || '<span class="muted">Nadie aún</span>'}</span></div>`; }).join('');
+        return `<button class="tag rc ${on?'on':''} ${J?'jig':''}" data-rc="${esc(c.id)}|${esc(v.id)}|${esc(d)}|${k}">${J?'<span class="x" data-x aria-label="Quitar">✕</span>':''}${on?'✓ ':''}${esc(v.name)}</button>`; }).join('') || (J ? '<span class="muted">Nadie aún</span>' : '')}${J ? '' : `<button class="tag addv" data-add="${esc(c.id)}|${esc(d)}|${k}" >+ Agregar</button>`}</span></div>`; }).join('');
   return `<div class="ablock" style="background:${a.l}">${head}${slots}</div>`;
 }
 const jigBar = d => jig === d ? `<div class="jigbar"><span class="grow">Arrastra un nombre a otra reunión o área · ✕ para quitar</span><button class="btn sm" data-jigdone>Listo</button></div>` : '';
@@ -433,6 +434,50 @@ function moveChip(cid, vid, d, k, area2, k2){
       bg.querySelector('[data-all]').onclick = () => transfer(c, c2, v, d, k, k2, [d, ...others], true);
       bg.querySelector('[data-one]').onclick = () => transfer(c, c2, v, d, k, k2, [d], false); });
 }
+function addSheet(cid, d, k){
+  const c = S.convs.find(x => x.id === cid); if (!c) return;
+  const taken = new Set(signed(c, d, +k).map(v => v.id));
+  const pool = S.vols.filter(v => !taken.has(v.id)).sort((a,b) => a.name.localeCompare(b.name,'es'));
+  const put = v => {
+    const s = setOf(S.resp[cid]?.[v.id]?.a[d]); s.add(k); setAns(cid, v.id, d, valOf(s));
+    if (!(v.salas ||= []).includes(c.sala)) v.salas.push(c.sala);
+    save(); closeSheet(); keepScroll(render); toast(`${firstOf(v)} → ${c.sala} · ${reuName(c,k)}`); };
+  sheet(`<h3>➕ Agregar a ${A(c.sala).e} ${esc(c.sala)}</h3>
+    <p class="muted" style="margin:0 0 8px">${esc(reuName(c,k))} · ${esc(fds(d))}</p>
+    <input id="addQ" type="search" placeholder="🔎 Busca o escribe su nombre" autocomplete="off" autocapitalize="words">
+    <div id="addList" style="margin-top:8px"></div>`, bg => {
+      const q = bg.querySelector('#addQ'), box = bg.querySelector('#addList');
+      const draw = () => {
+        const t = norm(q.value), name = q.value.trim().replace(/\s+/g,' ');
+        const hit = v => !t || norm(v.name).includes(t);
+        const mine = pool.filter(v => (v.salas||[]).includes(c.sala) && hit(v)), rest = pool.filter(v => !(v.salas||[]).includes(c.sala) && hit(v));
+        const row = (v, pills) => `<div class="vol" data-pick="${esc(v.id)}" style="cursor:pointer"><span class="grow"><b>${esc(v.name)}</b>${S.resp[cid]?.[v.id]?.a[d] === '0' ? ' <span class="muted">· dijo que no puede</span>' : ''}${pills ? '<br>' + (areaPills(v) || '<span class="muted">sin área</span>') : ''}</span><span class="btn sm">Agregar</span></div>`;
+        const exact = S.vols.some(v => norm(v.name) === t);
+        box.innerHTML = (name && !exact ? `<button class="btn p block" data-new style="margin-bottom:10px">➕ Nueva: “${esc(name)}”</button>` : '')
+          + (mine.length ? `<div class="card" style="padding:4px 12px">${mine.map(v => row(v, false)).join('')}</div>` : '')
+          + (rest.length ? `<label>De otras áreas</label><div class="card" style="padding:4px 12px">${rest.map(v => row(v, true)).join('')}</div>` : '')
+          + (!mine.length && !rest.length && !name ? '<p class="muted">Escribe el nombre de la voluntaria para darla de alta.</p>' : '')
+          + (!name ? '<p class="muted" style="margin-top:8px">¿No está en la lista? Escribe su nombre arriba y te sale el botón para darla de alta.</p>' : '');
+        box.querySelectorAll('[data-pick]').forEach(el => el.onclick = () => put(S.vols.find(v => v.id === el.dataset.pick)));
+        const nb = box.querySelector('[data-new]'); if (nb) nb.onclick = () => {
+          const parts = name.split(' ');
+          box.innerHTML = `<div class="card"><b>Nueva voluntaria</b>
+            <div class="grid2"><div><label>Nombre</label><input id="nFirst" autocapitalize="words" value="${esc(parts[0])}"></div>
+            <div><label>Apellido (opcional)</label><input id="nLast" autocapitalize="words" value="${esc(parts.slice(1).join(' '))}"></div></div>
+            <p class="muted" style="margin:8px 0 0">Su teléfono y lo demás lo completas después en Voluntarias.</p>
+            <button class="btn p block" id="nGo" style="margin-top:10px">Dar de alta y agregar</button></div>`;
+          bg.querySelector('#nGo').onclick = () => {
+            const first = bg.querySelector('#nFirst').value.trim().replace(/\s+/g,' '), last = bg.querySelector('#nLast').value.trim().replace(/\s+/g,' ');
+            if (!first) return toast('Escribe su nombre');
+            const full = (first + ' ' + last).trim(), dup = S.vols.find(v => norm(v.name) === norm(full));
+            if (dup) return put(dup);
+            const v = {id:uid(), name:full, first, last, phone:'', salas:[c.sala]};
+            S.vols.push(v); put(v); setTimeout(() => toast(`${first} se dio de alta ✓\nCompleta su teléfono${last ? '' : ' y apellido'} en Voluntarias`), 50); };
+          setTimeout(() => bg.querySelector(parts.length > 1 ? '#nGo' : '#nLast').focus(), 60); };
+      };
+      q.oninput = draw; draw(); setTimeout(() => q.focus(), 60);
+    });
+}
 function chipMenu(cid, vid, d, k){
   const c = S.convs.find(x => x.id === cid), v = S.vols.find(x => x.id === vid); if (!c || !v) return;
   const opts = SALAS.flatMap(area => { const c2 = convFor(area, d); if (!c2) return [];
@@ -468,7 +513,7 @@ function bindChip(b){
     const move = ev => {
       if (!st.drag && Math.hypot(ev.clientX - st.x, ev.clientY - st.y) < 8) return;
       if (!st.drag) { st.drag = dragging = true; st.ghost = b.cloneNode(true); st.ghost.classList.remove('jig');
-        st.ghost.classList.add('ghost'); st.ghost.querySelector('.x')?.remove(); document.body.appendChild(st.ghost); b.classList.add('lift'); }
+        st.ghost.classList.add('dragghost'); st.ghost.querySelector('.x')?.remove(); document.body.appendChild(st.ghost); b.classList.add('lift'); }
       st.ghost.style.left = ev.clientX + 'px'; st.ghost.style.top = ev.clientY + 'px';
       const el = document.elementFromPoint(ev.clientX, ev.clientY), over = el && el.closest(`[data-day="${d}"] [data-drop]`);
       if (over !== st.over) { st.over?.classList.remove('drop'); over?.classList.add('drop'); st.over = over; }
@@ -570,6 +615,7 @@ function bindTablero(){
   main.querySelectorAll('[data-filter]').forEach(b => b.onclick = () => { S.filter = b.dataset.filter; save(); render(); });
   const gs = $('#gridSel'); if (gs) gs.onchange = () => { S.gridConv = gs.value; save(); keepScroll(render); };
   main.querySelectorAll('[data-rc]').forEach(bindChip);
+  main.querySelectorAll('[data-add]').forEach(b => b.onclick = () => { const [cid, d, k] = b.dataset.add.split('|'); addSheet(cid, d, k); });
   const gdy = $('#gridDay'); if (gdy) gdy.onchange = () => { gridDay = gdy.value; keepScroll(render); };
   main.querySelectorAll('[data-gf]').forEach(b => b.onclick = () => { gridF = b.dataset.gf; keepScroll(render); });
   main.querySelectorAll('[data-mk]').forEach(b => b.onclick = () => {
